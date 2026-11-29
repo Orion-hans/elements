@@ -408,8 +408,8 @@ body{font-family:var(--font);background:var(--bg-deep);color:var(--text-primary)
   .footer{padding:1.2rem;font-size:0.68rem;}
 
   /* 모바일: 카드 1열 + 이름 세로 배치로 글자 겹침 방지 */
-  .inst-group .acc-group-body{grid-template-columns:1fr;gap:6px;}
-  .stick-group .acc-group-body{grid-template-columns:1fr;gap:6px;}
+  .inst-group .acc-group-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+  .stick-group .acc-group-body{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
   .acc-item-name{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;flex:1;}
   .acc-item-kr{margin-left:0;word-break:keep-all;line-height:1.4;}
   .acc-item-en{margin-left:0 !important;line-height:1.3;word-break:break-word;}
@@ -667,9 +667,17 @@ to{opacity:1;transform:translateY(0)}
   .sc-tori-body > img,.sc-tori-body > .score-scroll,.sc-tori-body > .sc-score-placeholder{grid-column:1/-1;}
 }
 @media (max-width:700px){
-  .score-scroll,.score-area{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:calc(100vw - 56px);}
-  .score-scroll img,.score-area img{width:660px !important;max-width:none !important;}
-  .sc-tori-body .score-scroll img{width:560px !important;}
+  .score-scroll,.score-area{overflow:visible;max-width:100%;}
+  .score-scroll img,.score-area img,.sc-tori-body img,.ja-mode-body img,.ja-panel img{width:100% !important;max-width:100% !important;height:auto !important;}
+  .inst-group .acc-item-header{flex-wrap:wrap;gap:6px;padding:0.6rem 0.65rem;}
+  .inst-group .acc-item-name{min-width:0;}
+  .inst-group .acc-item-en{font-size:0.66rem;}
+  .hb-table thead{display:none;}
+  .hb-table,.hb-table tbody{display:block;width:100%;}
+  .hb-table tr{display:block;padding:0.65rem 0.2rem;border-bottom:1px solid var(--border-subtle);}
+  .hb-table tbody td{display:inline;padding:0;border:0;white-space:normal !important;}
+  .hb-table tbody td:nth-child(2){color:var(--text-muted);font-size:0.72rem;margin-left:0.5rem;}
+  .hb-table tbody td:nth-child(3){display:block;margin-top:0.3rem;line-height:1.65;}
 }
 #lb{display:none;position:fixed;inset:0;background:rgba(34,30,30,0.9);z-index:9999;overflow:auto;padding:28px 12px;cursor:zoom-out;}
 #lb img{display:block;margin:auto;background:#fff;border-radius:6px;width:min(1400px,96vw);}
@@ -718,6 +726,31 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 .jd-sec-note{font-size:0.8rem;color:var(--text-muted);padding:0.2rem 0.4rem 0.8rem;line-height:1.6;word-break:keep-all;}
 
 .jd-name-note{font-size:0.76rem;color:var(--text-muted);margin-top:0.15rem;line-height:1.5;word-break:keep-all;}
+
+/* ── 부드러운 전환 ── */
+html{scroll-behavior:smooth;}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0}to{opacity:1}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.tab-panel.active{animation:panelIn .42s cubic-bezier(.2,.7,.2,1);}
+.rhy-tab-panel.active,.scale-sub-panel.active,.term-sub-panel.active{animation:panelIn .32s cubic-bezier(.2,.7,.2,1);}
+.score-row.open>td{animation:softIn .35s ease;}
+#lb{animation:softIn .22s ease;}
+#lb img{animation:zoomIn .3s cubic-bezier(.2,.7,.2,1);}
+#photoModal{animation:softIn .22s ease;}
+#photoModalImg{animation:zoomIn .3s cubic-bezier(.2,.7,.2,1);}
+.tab-btn,.rhy-tab-btn,.scale-sub-btn,.acc-group-header,.tree-branch-header,.acc-item,.acc-item-header,.sc-tori-card,.ja-mode-tab{transition:background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease,transform .18s ease;}
+.tab-btn:active,.rhy-tab-btn:active,.scale-sub-btn:active,.acc-item-header:active,.acc-group-header:active,.tree-branch-header:active{transform:scale(.985);}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;scroll-behavior:auto !important;}}
+
+/* ── 앰비언트 ── */
+#amb,#rip{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;}
+#amb{z-index:-2;}
+#rip{z-index:9000;}
+.acc-item,.tree-branch,.sc-tori-card{background-color:rgba(251,252,251,0.80);-webkit-backdrop-filter:blur(8px) saturate(1.05);backdrop-filter:blur(8px) saturate(1.05);}
+@keyframes panelIn{from{opacity:0;transform:translateY(10px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+.tab-panel.active{animation:panelIn .5s cubic-bezier(.22,.61,.36,1);}
+.rhy-tab-panel.active,.scale-sub-panel.active,.term-sub-panel.active{animation:panelIn .38s cubic-bezier(.22,.61,.36,1);}
 </style>
 </head>
 <body>
@@ -1934,8 +1967,8 @@ rhythmHTML += '</div></div>';
 // ═══ 12/8 계열 장단 (한배별) ═══
 rhythmHTML += '<div class="tree-branch"><div class="tree-branch-header" onclick="toggleTreeBranch(this)"><span class="g-icon">▶</span>12/8 계열 장단</div><div class="tree-branch-body">';
 rhythmHTML += '<div class="rhy-tab-bar"><button class="rhy-tab-btn active" onclick="switchRhyTab(this,0)">굿거리 한배</button><button class="rhy-tab-btn" onclick="switchRhyTab(this,1)">자진모리 한배</button></div>';
-rhythmHTML += '<div class="rhy-tab-panel active"><div class="jd-table-wrap"><table class="jd-table"><thead><tr><th>장단명</th><th>갈래</th><th>음악적 특징</th></tr></thead><tbody><tr><td style="white-space:nowrap;font-weight:600;">굿거리</td><td style="white-space:nowrap;">민요, 무악, 무용</td><td>\'덩 기덕 쿵 더러러러 쿵 기덕 쿵 더러러러\'. 시김새에 따라 변화형이 많고, 민요 반주에서는 긴 박을 잘게 쪼개 침</td></tr><tr><td style="white-space:nowrap;font-weight:600;">쩍쩍이</td><td style="white-space:nowrap;">웃다리 풍물, 사물놀이</td><td>\'갠지\'를 네 번 친 뒤 \'갱 쩍쩍쩍쩍\'으로 맺는 가락. 이름이 이 뒷가락에서 나옴</td></tr><tr><td style="white-space:nowrap;font-weight:600;">중중모리</td><td style="white-space:nowrap;">판소리, 산조</td><td>판소리의 기본 빠르기. 흥겹거나 호기로운 대목, 춤추는 대목에 주로 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덧배기</td><td style="white-space:nowrap;">영남 탈춤, 풍물</td><td>원박을 짚는 \'응박캥캥\' 가락. 첫 박에 무릎을 굽혀 땅을 박듯 배기고 어르는 춤장단</td></tr><tr><td style="white-space:nowrap;font-weight:600;">타령</td><td style="white-space:nowrap;">정악, 민속악</td><td>제3박 주박과 제2부박에 변죽을 크게 침. 매 장단마다 끝맺는 경우가 많고 늦타령은 경쾌하고 화창함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">길타령, 별우조타령</td><td style="white-space:nowrap;">행악</td><td>3소박 조금 느린 4박. 행진할 때 연주하는 타령 장단 악곡</td></tr><tr><td style="white-space:nowrap;font-weight:600;">군악</td><td style="white-space:nowrap;">영산회상, 행악</td><td>3소박 느린 4박. 영산회상에서 타령 다음에 이어지는 곡</td></tr><tr><td style="white-space:nowrap;font-weight:600;">삼현타령</td><td style="white-space:nowrap;">삼현육각</td><td>3소박 느린 4박. 삼현육각 편성으로 춤과 의식 반주에 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">느린허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>정해진 선율 없이 허튼가락으로 이어져 장과 절의 구분이 없음. 흥겹고 씩씩함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">중허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>허튼타령의 중간 빠르기. 승무, 한량무, 탈춤 반주에 쓰임</td></tr></tbody></table></div><div class="jd-note">※ 보통 빠르기에서 조금 느린 3소박 4박</div></div>';
-rhythmHTML += '<div class="rhy-tab-panel"><div class="jd-table-wrap"><table class="jd-table"><thead><tr><th>장단명</th><th>갈래</th><th>음악적 특징</th></tr></thead><tbody><tr><td style="white-space:nowrap;font-weight:600;">자진모리</td><td style="white-space:nowrap;">판소리, 산조, 농악, 무가</td><td>맺을 때 제3박 제2부박에 북 온각자리나 장구 변죽을 크게 침. 구성지고 활기 있어 빠른 서술, 긴박한 대목에 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진중중모리</td><td style="white-space:nowrap;">판소리</td><td>중중모리를 조금 빠르게 모는 형태</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진굿거리</td><td style="white-space:nowrap;">경기 무악, 춤 반주</td><td>굿거리에 이어 흥을 절정으로 끌어올림. 경기 남부 무무에서는 덩덕궁이를 삼현육각으로 연주할 때 이 이름을 씀</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진타령 (볶는타령)</td><td style="white-space:nowrap;">민요, 굿춤, 탈춤</td><td>3소박 조금 빠른 4박. 경쾌하고 흥겨우며 익살스러움 (군밤타령, 경복궁타령)</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>허튼타령 중 가장 빠름. 3소박 조금 빠른 4박</td></tr><tr><td style="white-space:nowrap;font-weight:600;">당악</td><td style="white-space:nowrap;">삼현육각, 경기 무악</td><td>자진타령의 일종으로 보는 3소박 빠른 4박. 대풍류를 몰아 마무리함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진덧배기</td><td style="white-space:nowrap;">영남 탈춤, 풍물</td><td>덧배기를 몰아간 형태</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덩덕궁이</td><td style="white-space:nowrap;">무가, 농악</td><td>이름이 장구 구음에서 나옴. 경쾌하고 흥겨움. 경기 남부, 충청, 전라 무가에서는 늦은자진모리로 침</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덩덕궁이 (빠른삼채)</td><td style="white-space:nowrap;">호남 풍물</td><td>농악의 자진자진모리. 자진삼채, 된삼채라고도 함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">삼채</td><td style="white-space:nowrap;">풍물</td><td>농악에서 자진모리를 부르는 이름(삼채굿). 느린 것은 긴삼채라 함</td></tr></tbody></table></div><div class="jd-note">※ 조금 빠른 3소박 4박 이상</div></div>';
+rhythmHTML += '<div class="rhy-tab-panel active"><div class="jd-table-wrap"><table class="jd-table hb-table"><thead><tr><th>장단명</th><th>갈래</th><th>음악적 특징</th></tr></thead><tbody><tr><td style="white-space:nowrap;font-weight:600;">굿거리</td><td style="white-space:nowrap;">민요, 무악, 무용</td><td>\'덩 기덕 쿵 더러러러 쿵 기덕 쿵 더러러러\'. 시김새에 따라 변화형이 많고, 민요 반주에서는 긴 박을 잘게 쪼개 침</td></tr><tr><td style="white-space:nowrap;font-weight:600;">쩍쩍이</td><td style="white-space:nowrap;">웃다리 풍물, 사물놀이</td><td>\'갠지\'를 네 번 친 뒤 \'갱 쩍쩍쩍쩍\'으로 맺는 가락. 이름이 이 뒷가락에서 나옴</td></tr><tr><td style="white-space:nowrap;font-weight:600;">중중모리</td><td style="white-space:nowrap;">판소리, 산조</td><td>판소리의 기본 빠르기. 흥겹거나 호기로운 대목, 춤추는 대목에 주로 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덧배기</td><td style="white-space:nowrap;">영남 탈춤, 풍물</td><td>원박을 짚는 \'응박캥캥\' 가락. 첫 박에 무릎을 굽혀 땅을 박듯 배기고 어르는 춤장단</td></tr><tr><td style="white-space:nowrap;font-weight:600;">타령</td><td style="white-space:nowrap;">정악, 민속악</td><td>제3박 주박과 제2부박에 변죽을 크게 침. 매 장단마다 끝맺는 경우가 많고 늦타령은 경쾌하고 화창함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">길타령, 별우조타령</td><td style="white-space:nowrap;">행악</td><td>3소박 조금 느린 4박. 행진할 때 연주하는 타령 장단 악곡</td></tr><tr><td style="white-space:nowrap;font-weight:600;">군악</td><td style="white-space:nowrap;">영산회상, 행악</td><td>3소박 느린 4박. 영산회상에서 타령 다음에 이어지는 곡</td></tr><tr><td style="white-space:nowrap;font-weight:600;">삼현타령</td><td style="white-space:nowrap;">삼현육각</td><td>3소박 느린 4박. 삼현육각 편성으로 춤과 의식 반주에 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">느린허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>정해진 선율 없이 허튼가락으로 이어져 장과 절의 구분이 없음. 흥겹고 씩씩함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">중허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>허튼타령의 중간 빠르기. 승무, 한량무, 탈춤 반주에 쓰임</td></tr></tbody></table></div><div class="jd-note">※ 보통 빠르기에서 조금 느린 3소박 4박</div></div>';
+rhythmHTML += '<div class="rhy-tab-panel"><div class="jd-table-wrap"><table class="jd-table hb-table"><thead><tr><th>장단명</th><th>갈래</th><th>음악적 특징</th></tr></thead><tbody><tr><td style="white-space:nowrap;font-weight:600;">자진모리</td><td style="white-space:nowrap;">판소리, 산조, 농악, 무가</td><td>맺을 때 제3박 제2부박에 북 온각자리나 장구 변죽을 크게 침. 구성지고 활기 있어 빠른 서술, 긴박한 대목에 쓰임</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진중중모리</td><td style="white-space:nowrap;">판소리</td><td>중중모리를 조금 빠르게 모는 형태</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진굿거리</td><td style="white-space:nowrap;">경기 무악, 춤 반주</td><td>굿거리에 이어 흥을 절정으로 끌어올림. 경기 남부 무무에서는 덩덕궁이를 삼현육각으로 연주할 때 이 이름을 씀</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진타령 (볶는타령)</td><td style="white-space:nowrap;">민요, 굿춤, 탈춤</td><td>3소박 조금 빠른 4박. 경쾌하고 흥겨우며 익살스러움 (군밤타령, 경복궁타령)</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진허튼타령</td><td style="white-space:nowrap;">삼현육각</td><td>허튼타령 중 가장 빠름. 3소박 조금 빠른 4박</td></tr><tr><td style="white-space:nowrap;font-weight:600;">당악</td><td style="white-space:nowrap;">삼현육각, 경기 무악</td><td>자진타령의 일종으로 보는 3소박 빠른 4박. 대풍류를 몰아 마무리함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">자진덧배기</td><td style="white-space:nowrap;">영남 탈춤, 풍물</td><td>덧배기를 몰아간 형태</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덩덕궁이</td><td style="white-space:nowrap;">무가, 농악</td><td>이름이 장구 구음에서 나옴. 경쾌하고 흥겨움. 경기 남부, 충청, 전라 무가에서는 늦은자진모리로 침</td></tr><tr><td style="white-space:nowrap;font-weight:600;">덩덕궁이 (빠른삼채)</td><td style="white-space:nowrap;">호남 풍물</td><td>농악의 자진자진모리. 자진삼채, 된삼채라고도 함</td></tr><tr><td style="white-space:nowrap;font-weight:600;">삼채</td><td style="white-space:nowrap;">풍물</td><td>농악에서 자진모리를 부르는 이름(삼채굿). 느린 것은 긴삼채라 함</td></tr></tbody></table></div><div class="jd-note">※ 조금 빠른 3소박 4박 이상</div></div>';
 rhythmHTML += '</div></div>';
 
 rhythmHTML += '</div>';
@@ -2494,8 +2527,78 @@ document.addEventListener('click',function(e){
 <script>
 document.addEventListener('click',function(e){var t=e.target;if(t.tagName!=='IMG')return;
  if(!t.closest('.score-scroll,.score-area,.sc-tori-body,.ja-mode-body,.ja-panel,.im-range'))return;
- e.stopPropagation();var lb=document.getElementById('lb');lb.querySelector('img').src=t.src;lb.style.display='block';lb.scrollTop=0;lb.scrollLeft=0;},true);
+ e.stopPropagation();var lb=document.getElementById('lb');var li=lb.querySelector('img');li.src=t.src;li.style.width=(window.innerWidth<=700&&t.naturalWidth)?Math.max(1000,Math.round(t.naturalWidth*0.45))+'px':'';lb.style.display='block';lb.scrollTop=0;lb.scrollLeft=0;},true);
 document.addEventListener('keydown',function(e){if(e.key==='Escape')document.getElementById('lb').style.display='none';});
+</script>
+<script>
+(function(){
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var E='cubic-bezier(.2,.7,.2,1)';
+function sm(el,body,cls,onState){
+  var opening=!el.classList.contains(cls);
+  if(onState)onState(opening);
+  if(RM||!body||!body.animate){el.classList.toggle(cls);return;}
+  if(body._a){body._a.cancel();body._a=null;}
+  if(opening){
+    el.classList.add(cls);
+    var h=body.scrollHeight;body.style.overflow='hidden';
+    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(460,220+h*0.12),easing:E});
+    body._a=a;a.onfinish=a.oncancel=function(){body.style.overflow='';body._a=null;};
+  }else{
+    var h2=body.scrollHeight;body.style.overflow='hidden';
+    var b=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(340,180+h2*0.08),easing:E});
+    body._a=b;b.onfinish=function(){el.classList.remove(cls);body.style.overflow='';body._a=null;};
+    b.oncancel=function(){body.style.overflow='';};
+  }
+}
+function icon(h,open){var i=h.querySelector('.g-icon');if(i)i.textContent=open?'▼':'▶';}
+window.toggleAccGroup=function(h){var g=h.parentElement;sm(g,g.querySelector(':scope>.acc-group-body'),'open',function(o){icon(h,o);});};
+window.toggleTreeBranch=function(h){var b=h.parentElement;sm(b,b.querySelector(':scope>.tree-branch-body'),'open',function(o){icon(h,o);});};
+window.toggleAccItem=function(e,header){e.stopPropagation();var it=header.closest('.acc-item');sm(it,it.querySelector(':scope>.acc-item-body'),'open');};
+window.toggleScTori=function(e,card){e.stopPropagation();sm(card,card.querySelector(':scope>.sc-tori-body'),'open');};
+window.toggleJaMode=function(el){var nb=el.nextElementSibling;sm(el,(nb&&nb.classList.contains('ja-mode-body'))?nb:null,'open');};
+})();
+</script>
+<canvas id="amb"></canvas><canvas id="rip"></canvas>
+<script>
+(function(){
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cv=document.getElementById('amb'),cx=cv.getContext('2d'),W,H,D;
+function rs(){D=Math.min(1.5,window.devicePixelRatio||1);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D;}
+rs();addEventListener('resize',rs);
+var ph=0,last=0;
+var lights=[[0.18,0.92,'47,107,91'],[0.82,0.88,'168,56,42'],[0.5,1.02,'154,116,32']];
+var lines=[[0.30,'47,107,91'],[0.52,'60,90,140'],[0.74,'138,75,44']];
+function draw(t){
+  if(!RM)requestAnimationFrame(draw);
+  if(document.hidden||t-last<33)return;last=t;ph+=0.0045;
+  cx.clearRect(0,0,W,H);
+  var br=0.5+0.5*Math.sin(ph*0.9);
+  lights.forEach(function(l,i){var x=W*(l[0]+0.05*Math.sin(ph*0.5+i*2)),y=H*(l[1]-0.04*br),r=Math.max(W,H)*(0.55+0.08*Math.sin(ph*0.7+i));
+    var g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba('+l[2]+','+(0.10+0.05*br).toFixed(3)+')');g.addColorStop(0.5,'rgba('+l[2]+',0.035)');g.addColorStop(1,'rgba('+l[2]+',0)');
+    cx.fillStyle=g;cx.fillRect(0,0,W,H);});
+  cx.lineWidth=1.1*D;
+  lines.forEach(function(L,b){var yb=H*L[0];cx.beginPath();
+    for(var x=0;x<=W;x+=18*D){var n=Math.sin(x*0.0018/D+ph*(1+b*0.3)+b)*0.5+Math.sin(x*0.0008/D-ph*1.3+b*2)*0.5;var y=yb+n*H*0.035;x===0?cx.moveTo(x,y):cx.lineTo(x,y);}
+    cx.strokeStyle='rgba('+L[1]+',0.10)';cx.stroke();});
+  for(var i=0;i<26;i++){var px=((i*97.13)%1)*W+Math.sin(ph*0.8+i)*W*0.01;var py=((((i*53.7)%1)*H)-ph*H*0.02*(1+i%3)%H+H)%H;
+    cx.globalAlpha=(0.25+0.6*Math.abs(Math.sin(ph*2+i)))*0.35;cx.fillStyle=i%3?'rgba(154,116,32,1)':'rgba(47,107,91,1)';cx.beginPath();cx.arc(px,py,1.3*D,0,6.283);cx.fill();}
+  cx.globalAlpha=1;
+}
+requestAnimationFrame(draw);if(RM){last=-99;draw(99);}
+// 터치 파문
+var rc=document.getElementById('rip'),rx=rc.getContext('2d'),rips=[],run=false;
+function rrs(){rc.width=innerWidth*D;rc.height=innerHeight*D;}rrs();addEventListener('resize',rrs);
+var AC={instruments:'138,75,44',scales:'47,107,91',rhythm:'168,56,42',terms:'154,116,32'};
+function col(){var a=document.querySelector('.tab-btn.active');return (a&&AC[a.dataset.tab])||'138,75,44';}
+function rd(){rx.clearRect(0,0,rc.width,rc.height);var now=performance.now();
+  rips=rips.filter(function(r){var k=(now-r.t)/1100;if(k>1)return false;var e=1-Math.pow(1-k,3);var rad=(14+e*120)*D;var op=(1-k)*0.32;
+    rx.beginPath();rx.arc(r.x,r.y,rad,0,6.283);rx.strokeStyle='rgba('+r.c+','+op.toFixed(3)+')';rx.lineWidth=1.2*D;rx.stroke();
+    if(k<0.4){var g=rx.createRadialGradient(r.x,r.y,0,r.x,r.y,rad);g.addColorStop(0,'rgba('+r.c+','+(0.10*(1-k/0.4)).toFixed(3)+')');g.addColorStop(1,'rgba('+r.c+',0)');rx.fillStyle=g;rx.beginPath();rx.arc(r.x,r.y,rad,0,6.283);rx.fill();}
+    return true;});
+  if(rips.length)requestAnimationFrame(rd);else run=false;}
+if(!RM)document.addEventListener('pointerdown',function(e){if(e.target.closest('input,textarea,#lb,#photoModal'))return;rips.push({x:e.clientX*D,y:e.clientY*D,t:performance.now(),c:col()});if(!run){run=true;requestAnimationFrame(rd);}},{passive:true});
+})();
 </script>
 </body>
 </html>
