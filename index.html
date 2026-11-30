@@ -964,7 +964,7 @@ function enter(){if(it.classList.contains('leaving'))return;it.classList.add('le
 it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enter();}});it.focus();})();
 </script>
 <div class="header">
-<button id="sndBtn" aria-label="소리" title="소리"></button>
+<button id="sndBtn" aria-label="소리" title="소리"></button><button id="teachBtn" aria-label="수업 화면" title="수업 화면"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/></svg></button>
   <h1>국악관현악을 위한 요소</h1>
   <p>Elements for Gugak Orchestra</p>
 </div>
@@ -984,6 +984,7 @@ it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(
       <input type="text" id="searchInput" class="search-input" placeholder="악기, 음계, 장단, 용어 검색..." oninput="doSearch(this.value)">
       <button class="search-clear" id="searchClear" onclick="clearSearch()" style="display:none;">✕</button>
     </div>
+    <button class="fav-btn" id="favBtn" onclick="__favShow(true)" aria-label="즐겨찾기" title="즐겨찾기">★</button>
     <button class="reset-btn" onclick="resetAll()" title="열린 항목 모두 닫기">↺ 초기화</button>
   </div>
   <div class="search-results" id="searchResults"></div>
@@ -1289,10 +1290,12 @@ it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(
     <button class="scale-sub-btn active" onclick="switchScaleSub(0)">국악</button>
     <button class="scale-sub-btn" onclick="switchScaleSub(1)">동양</button>
     <button class="scale-sub-btn" onclick="switchScaleSub(2)">서양</button>
+    <button class="scale-sub-btn" onclick="switchScaleSub(3)">율명</button>
   </div>
   <div id="scale-sub-0" class="scale-sub-panel active"></div>
   <div id="scale-sub-1" class="scale-sub-panel" style="padding:1rem;max-width:1400px;margin:0 auto"></div>
   <div id="scale-sub-2" class="scale-sub-panel" style="padding:1rem;max-width:1400px;margin:0 auto"></div>
+  <div id="scale-sub-3" class="scale-sub-panel" style="padding:1rem;max-width:900px;margin:0 auto"></div>
 </div>
 
 <!-- ════════════════ 장단 TAB ════════════════ -->
@@ -2841,7 +2844,7 @@ function rd(){rx.clearRect(0,0,rc.width,rc.height);var now=performance.now();
     if(k<0.4){var g=rx.createRadialGradient(r.x,r.y,0,r.x,r.y,rad);g.addColorStop(0,'rgba('+r.c+','+(0.10*(1-k/0.4)).toFixed(3)+')');g.addColorStop(1,'rgba('+r.c+',0)');rx.fillStyle=g;rx.beginPath();rx.arc(r.x,r.y,rad,0,6.283);rx.fill();}
     return true;});
   if(rips.length)requestAnimationFrame(rd);else run=false;}
-document.addEventListener('pointerdown',function(e){if(e.target.closest('input,textarea,#lb,#photoModal'))return;rips.push({x:e.clientX*D,y:e.clientY*D,t:performance.now(),c:col()});if(!run){run=true;requestAnimationFrame(rd);}},{passive:true});
+document.addEventListener('pointerdown',function(e){if(e.target.closest('input,textarea,#lb,#photoModal,#pres'))return;rips.push({x:e.clientX*D,y:e.clientY*D,t:performance.now(),c:col()});if(!run){run=true;requestAnimationFrame(rd);}},{passive:true});
 })();
 </script>
 <script>
@@ -2871,7 +2874,7 @@ window.switchTab=function(id){
 var hid=null,vis=null;
 document.addEventListener('click',function(ev){
   hid=vis=null;
-  if(ev.target.closest('#intro,#lb,#photoModal,.tab-btn,.search-wrap'))return;
+  if(ev.target.closest('#intro,#lb,#photoModal,#pres,.tab-btn,.search-wrap,.fav-star,.yl-wrap,#rangeChart'))return;
   var root=document.querySelector('.tab-panel.active');if(!root)return;
   hid=[];vis=new Map();var all=root.querySelectorAll('*');
   for(var i=0;i<all.length;i++){var e=all[i];if(shown(e))vis.set(e,1);else hid.push(e);}
@@ -3029,11 +3032,11 @@ D.forEach(function(g){h+='<div class="rc-grp">'+g[0]+'</div>';
     if(eh)t+='<span class="rc-ext" style="left:'+x(hi)+';width:calc('+x(eh)+' - '+x(hi)+')"></span>';
     t+= lo===hi?'<span class="rc-dot" style="left:'+x(lo)+'"></span>':'<span class="rc-bar" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></span>';
     var lab=r[5]||(lo===hi?nm(lo):nm(el||lo)+' – '+nm(eh||hi));var m=r[6];
-    h+='<div class="rc-row" data-m="'+m+'" style="--m:'+MAT[m]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
+    h+='<div class="rc-row" data-lo="'+lo+'" data-hi="'+hi+'" data-el="'+(el||lo)+'" data-eh="'+(eh||hi)+'" data-n="'+r[0]+'" data-m="'+m+'" style="--m:'+MAT[m]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
 var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k]+'"><s></s>'+k+'</button>';});lg+='</div>';h=lg+h;
 var ax='';for(var m=LO;m<=HI;m+=12)ax+='<span class="rc-lab'+(m===60?' c4':'')+'" style="left:'+x(m)+'">C'+(m/12-1)+'</span>';
 h+='<div class="rc-axis"><div class="rc-name"><b>.</b></div><div class="rc-track">'+ax+'</div></div>';
-h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 재질</div>';
+h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 재질. 악기를 누르면 편성으로 골라 겹쳐볼 수 있음</div>';
 var el=document.getElementById('rangeChart');if(el){el.innerHTML=h;var cur='';
 el.addEventListener('click',function(e){var c=e.target.closest('.rc-chip');if(!c)return;e.stopPropagation();var m=c.dataset.m;cur=(cur===m)?'':m;
  el.classList.toggle('rc-f',!!cur);el.querySelectorAll('.rc-chip').forEach(function(b){b.classList.toggle('on',b.dataset.m===cur);});
@@ -3043,5 +3046,268 @@ el.addEventListener('click',function(e){var c=e.target.closest('.rc-chip');if(!c
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<style>
+#teachBtn{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border-medium);background:rgba(255,255,255,.04);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:all .3s;}
+#teachBtn svg{width:16px;height:16px;}
+#teachBtn.on{color:var(--accent-scale);border-color:color-mix(in srgb,var(--accent-scale) 50%,transparent);background:color-mix(in srgb,var(--accent-scale) 12%,transparent);}
+@media (display-mode: standalone){#teachBtn{top:calc(14px + env(safe-area-inset-top));}}
+html.teach{font-size:18px;}
+.fav-btn{flex-shrink:0;width:44px;border:1px solid var(--border-medium);background:rgba(255,255,255,.05);color:var(--accent-term);font-size:1rem;border-radius:var(--radius-lg);cursor:pointer;transition:all .3s;}
+.fav-btn:active{transform:scale(.94);}
+.fav-star{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin-left:auto;flex-shrink:0;border:none;background:transparent;color:var(--text-muted);opacity:.45;font-size:15px;line-height:1;cursor:pointer;border-radius:50%;transition:color .3s,opacity .3s,transform .3s;padding:0;}
+.fav-star.on{color:var(--accent-term);opacity:1;}
+.fav-star:active{transform:scale(1.3);}
+td .fav-star{width:22px;height:22px;font-size:13px;margin-left:4px;vertical-align:middle;}
+.sc-tori-header .fav-star,.ja-mode-tab .fav-star{margin-left:8px;}
+.sr-item{position:relative;}
+.sr-item .fav-star{position:absolute;right:8px;top:8px;}
+.sr-item .sr-name{padding-right:30px;}
+.sr-head{padding:0.6rem 1rem 0.3rem;font-size:0.7rem;letter-spacing:.12em;color:var(--text-muted);}
+.sr-hint{padding:0.4rem 1rem 0.9rem;font-size:0.78rem;color:var(--text-muted);line-height:1.6;}
+.rc-row{cursor:pointer;border-radius:8px;transition:opacity .35s,background .3s;}
+.rc-row.sel{background:rgba(239,233,223,.05);}
+.rc-row.sel .rc-name b{color:var(--m);}
+.rc-row.sel .rc-name b::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--m);margin-right:5px;vertical-align:middle;}
+.rc-tools{display:none;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 0.6rem;font-size:0.74rem;color:var(--text-secondary);}
+#rangeChart.has-sel .rc-tools{display:flex;}
+.rc-tools b{font-weight:600;color:var(--text-primary);margin-right:4px;}
+.rc-tb{padding:5px 11px;border-radius:999px;border:1px solid rgba(239,233,223,.14);background:rgba(239,233,223,.04);color:var(--text-primary);font:inherit;font-size:0.72rem;cursor:pointer;}
+.rc-tb.on{border-color:var(--accent-inst);background:color-mix(in srgb,var(--accent-inst) 18%,transparent);}
+#rangeChart.rc-only .rc-row:not(.sel){display:none;}
+#rangeChart.rc-only .rc-grp.nosel{display:none;}
+#rangeChart.rc-f .rc-sum .rc-row{opacity:1;}
+.rc-sum{display:none;margin-top:0.5rem;padding-top:0.5rem;border-top:1px dashed rgba(239,233,223,.14);}
+#rangeChart.has-sel2 .rc-sum{display:block;}
+.rc-sum .rc-row{cursor:default;}
+.rc-gap{position:absolute;top:1px;height:12px;border-radius:3px;background:repeating-linear-gradient(135deg,rgba(229,138,118,.38) 0 3px,transparent 3px 6px);}
+.rc-sumtxt{font-size:0.7rem;color:var(--text-muted);margin:0.35rem 0 0 104px;line-height:1.6;}
+.rc-sumtxt em{font-style:normal;color:#E58A76;}
+/* 율명 */
+.yl-wrap{display:flex;flex-direction:column;gap:14px;}
+.yl-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:var(--radius-lg);padding:14px;}
+.yl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.yl-lab{font-size:0.74rem;color:var(--text-muted);min-width:42px;}
+.yl-sel{background:var(--bg-surface);color:var(--text-primary);border:1px solid var(--border-medium);border-radius:8px;padding:5px 8px;font:inherit;font-size:0.82rem;}
+.yl-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px;}
+.yl-k{display:flex;flex-direction:column;align-items:center;padding:7px 0 6px;border-radius:10px;border:1px solid rgba(239,233,223,.1);background:rgba(239,233,223,.03);color:var(--text-primary);cursor:pointer;font:inherit;transition:all .25s;}
+.yl-k b{font-size:1.15rem;font-weight:500;font-family:serif;}
+.yl-k i{font-style:normal;font-size:0.66rem;color:var(--text-muted);margin-top:2px;}
+.yl-k.on{border-color:var(--accent-scale);background:color-mix(in srgb,var(--accent-scale) 16%,transparent);}
+.yl-k.on i{color:var(--accent-scale);}
+.yl-oct{display:flex;gap:4px;margin-top:10px;}
+.yl-o{flex:1;padding:7px 0;border-radius:8px;border:1px solid rgba(239,233,223,.1);background:transparent;color:var(--text-secondary);font:inherit;font-size:0.76rem;cursor:pointer;}
+.yl-o.on{border-color:var(--accent-scale);color:var(--accent-scale);background:color-mix(in srgb,var(--accent-scale) 12%,transparent);}
+.yl-out{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.yl-big .y small,.yl-big .w small{white-space:nowrap;}
+@media(max-width:560px){.yl-big{flex:1 1 100%;}.yl-staff{flex:1 1 auto;display:flex;justify-content:center;}}
+.yl-big{flex:1;min-width:0;}
+.yl-big .y{font-size:1.9rem;font-family:serif;color:var(--text-primary);line-height:1.1;}
+.yl-big .y small{font-size:0.9rem;color:var(--text-muted);margin-left:8px;font-family:var(--font);}
+.yl-big .w{font-size:1.3rem;color:var(--accent-scale);margin-top:4px;font-weight:600;}
+.yl-big .w small{font-size:0.78rem;color:var(--text-muted);font-weight:400;margin-left:6px;}
+.yl-staff{flex:0 0 120px;background:#FBF8F2;border-radius:10px;}
+.yl-staff svg{display:block;width:120px;height:110px;}
+.yl-play{width:44px;height:44px;border-radius:50%;border:1px solid color-mix(in srgb,var(--accent-scale) 50%,transparent);background:color-mix(in srgb,var(--accent-scale) 12%,transparent);color:var(--accent-scale);font-size:15px;cursor:pointer;flex-shrink:0;}
+.yl-pno{position:relative;height:74px;margin-top:10px;user-select:none;-webkit-user-select:none;}
+.yl-pno button{position:absolute;top:0;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0;font:inherit;}
+.yl-pno .wk{height:74px;background:#EFE9DF;border-radius:0 0 6px 6px;font-size:0.58rem;color:#6b6258;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;}
+.yl-pno .bk{height:44px;background:#26302E;border-radius:0 0 4px 4px;z-index:2;}
+.yl-pno .on.wk{background:var(--accent-scale);color:#123;}
+.yl-pno .on.bk{background:var(--accent-scale);}
+.yl-step{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:0.76rem;color:var(--text-muted);}
+.yl-step button{width:30px;height:28px;border-radius:8px;border:1px solid rgba(239,233,223,.14);background:transparent;color:var(--text-primary);cursor:pointer;font:inherit;}
+.yl-tbl{width:100%;border-collapse:collapse;font-size:0.8rem;}
+.yl-tbl td{padding:7px 4px;border-bottom:1px solid var(--border-subtle);color:var(--text-secondary);}
+.yl-tbl td:first-child{color:var(--text-primary);font-weight:600;white-space:nowrap;}
+.yl-h{font-size:0.72rem;letter-spacing:.12em;color:var(--text-muted);margin-bottom:8px;}
+/* 수업 화면 */
+#pres{display:none;position:fixed;inset:0;z-index:10000;background:#0E1413;flex-direction:column;touch-action:pan-y;}
+#pres.on{display:flex;animation:softIn .25s ease;}
+.pr-top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;color:#E9E4DA;}
+.pr-cap{flex:1;min-width:0;font-size:1.05rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pr-cnt{font-size:0.8rem;color:rgba(233,228,218,.55);font-variant-numeric:tabular-nums;}
+.pr-x{width:38px;height:38px;border-radius:50%;border:1px solid rgba(233,228,218,.2);background:transparent;color:#E9E4DA;font-size:15px;cursor:pointer;}
+.pr-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 16px calc(16px + env(safe-area-inset-bottom));}
+.pr-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;background:#FBF8F2;transition:opacity .25s,transform .25s;}
+.pr-stage img.ph{background:transparent;}
+.pr-nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:none;border-radius:12px;background:rgba(233,228,218,.08);color:#E9E4DA;font-size:30px;cursor:pointer;}
+.pr-prev{left:8px;}.pr-next{right:8px;}
+.pr-nav[disabled]{opacity:.15;}
+@media(max-width:700px){.pr-nav{display:none;}}
+</style>
+<div id="pres" aria-hidden="true"><div class="pr-top"><div class="pr-cap"></div><div class="pr-cnt"></div><button class="pr-x" aria-label="닫기">✕</button></div><div class="pr-stage"><img alt=""></div><button class="pr-nav pr-prev" aria-label="이전">‹</button><button class="pr-nav pr-next" aria-label="다음">›</button></div>
+<script>
+(function(){
+/* ───── 즐겨찾기 ───── */
+var KEY='gugakFav',favs=[];
+try{favs=JSON.parse(localStorage.getItem(KEY)||'[]')||[];}catch(e){favs=[];}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(favs));}catch(e){}}
+function idx(t,k){for(var i=0;i<favs.length;i++)if(favs[i].tab===t&&favs[i].kr===k)return i;return -1;}
+var TABG={rhythm:'장단',scales:'음계',terms:'음악용어',instruments:'악기'};
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function starHTML(t,k,g){var on=idx(t,k)>-1;return '<button type="button" class="fav-star'+(on?' on':'')+'" data-t="'+esc(t)+'" data-k="'+esc(k)+'" data-g="'+esc(g||TABG[t]||'')+'" aria-label="즐겨찾기">'+(on?'★':'☆')+'</button>';}
+function syncStars(){document.querySelectorAll('.fav-star').forEach(function(b){var on=idx(b.dataset.t,b.dataset.k)>-1;b.classList.toggle('on',on);b.textContent=on?'★':'☆';});}
+function addStar(host,t,k,g){if(!host||!k||host.querySelector(':scope > .fav-star'))return;host.insertAdjacentHTML('beforeend',starHTML(t,k,g));}
+function groupOf(kr){try{for(var i=0;i<searchIndex.length;i++)if(searchIndex[i].tab==='instruments'&&searchIndex[i].kr===kr)return searchIndex[i].group;}catch(e){}return '악기';}
+function decorate(){
+  document.querySelectorAll('#instruments-panel .acc-item-header').forEach(function(h){var k=h.querySelector('.acc-item-kr');if(k)addStar(h,'instruments',k.textContent.trim(),groupOf(k.textContent.trim()));});
+  document.querySelectorAll('#rhythm-panel .jd-row-clickable').forEach(function(tr){var c=tr.querySelector('td');if(!c||c.querySelector('.fav-star'))return;var n=c.childNodes[0]?c.childNodes[0].textContent.trim():c.textContent.trim();if(n&&n.indexOf('악보')<0)addStar(c,'rhythm',n,'장단');});
+  document.querySelectorAll('#scales-panel .sc-tori-header').forEach(function(h){var n=h.textContent.replace(/[▶▼☆★]/g,'').trim();addStar(h,'scales',n,'음계');});
+  document.querySelectorAll('#scales-panel .ja-mode-tab').forEach(function(h){var n=h.textContent.replace(/[▶▼☆★]/g,'').trim();addStar(h,'scales',n,'음계');});
+  document.querySelectorAll('.tm-table tbody tr').forEach(function(tr){var c=tr.querySelector('td');if(!c||c.querySelector('.fav-star'))return;addStar(c,'terms',c.textContent.trim(),'음악용어');});
+}
+setTimeout(decorate,1300);
+window.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.fav-star');if(!b)return;
+  e.stopPropagation();e.preventDefault();var t=b.dataset.t,k=b.dataset.k,i=idx(t,k);
+  if(i>-1)favs.splice(i,1);else favs.push({tab:t,kr:k,group:b.dataset.g});save();syncStars();
+  if(box.classList.contains('fav-mode'))render();},true);
+var box=document.getElementById('searchResults'),inp=document.getElementById('searchInput');
+function render(){var tc=window.tagColors||{};
+  var h='<div class="sr-head">즐겨찾기</div>';
+  if(!favs.length)h+='<div class="sr-hint">악기, 장단, 음계, 용어 옆의 ☆를 누르면 여기에 모여요</div>';
+  favs.forEach(function(f){var c=tc[f.group]||'var(--text-muted)';
+    h+='<div class="sr-item" data-t="'+esc(f.tab)+'" data-k="'+esc(f.kr)+'"><div class="sr-name">'+esc(f.kr)+'<span class="sr-tag" style="background:'+c+'22;color:'+c+'">'+esc(f.group||'')+'</span></div>'+starHTML(f.tab,f.kr,f.group)+'</div>';});
+  box.innerHTML=h;box.className='search-results active fav-mode';
+  box.querySelectorAll('.sr-item').forEach(function(it){it.addEventListener('click',function(){goToResult(it.dataset.t,it.dataset.k);});});}
+window.__favShow=function(force){if(!force&&inp.value.trim())return;if(force&&box.classList.contains('fav-mode')){box.className='search-results';box.innerHTML='';return;}render();};
+inp.addEventListener('focus',function(){if(!inp.value.trim()&&favs.length)render();});
+document.addEventListener('click',function(e){if(box.classList.contains('fav-mode')&&!e.target.closest('.search-wrap')){box.className='search-results';box.innerHTML='';}});
+var _ds=window.doSearch;
+window.doSearch=function(q){_ds(q);if(!q.trim()){box.classList.remove('fav-mode');return;}
+  box.querySelectorAll('.sr-item').forEach(function(it){var oc=it.getAttribute('onclick')||'';var m=oc.match(/goToResult\('([^']*)','((?:[^'\\]|\\.)*)'\)/);if(!m)return;
+    var k=m[2].replace(/\\'/g,"'");var tg=it.querySelector('.sr-tag');it.insertAdjacentHTML('beforeend',starHTML(m[1],k,tg?tg.textContent:''));});};
+
+/* ───── 음역 편성 ───── */
+var rc=document.getElementById('rangeChart');
+if(rc){
+  var LO=24,HI=108,N=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  function nm(m){return N[m%12]+(Math.floor(m/12)-1);}
+  function x(m){return ((m-LO)/(HI-LO)*100).toFixed(2)+'%';}
+  var lg=rc.querySelector('.rc-legend');
+  lg.insertAdjacentHTML('afterend','<div class="rc-tools"><b class="rc-cnt"></b><button type="button" class="rc-tb" data-a="only">선택만 보기</button><button type="button" class="rc-tb" data-a="clr">지우기</button></div>');
+  var ax=rc.querySelector('.rc-axis');
+  ax.insertAdjacentHTML('beforebegin','<div class="rc-sum"><div class="rc-row sel" style="--m:#E9E4DA"><div class="rc-name"><b>합친 음역</b><i class="rc-sumlab"></i></div><div class="rc-track rc-sumtrack"></div></div><div class="rc-sumtxt"></div></div>');
+  var grid='';rc.querySelectorAll('.rc-row:not(.sel) .rc-track')[0].querySelectorAll('.rc-oct').forEach(function(o){grid+=o.outerHTML;});
+  function merge(a){a.sort(function(p,q){return p[0]-q[0];});var o=[];a.forEach(function(r){if(o.length&&r[0]<=o[o.length-1][1]+1)o[o.length-1][1]=Math.max(o[o.length-1][1],r[1]);else o.push([r[0],r[1]]);});return o;}
+  function bar(lo,hi,cls){return lo===hi?'<span class="rc-dot" style="left:'+x(lo)+'"></span>':'<span class="'+cls+'" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></span>';}
+  function update(){
+    var sel=[].slice.call(rc.querySelectorAll('.rc-row.sel[data-lo]'));
+    rc.classList.toggle('has-sel',sel.length>0);rc.classList.toggle('has-sel2',sel.length>1);
+    if(!sel.length){rc.classList.remove('rc-only');rc.querySelector('[data-a="only"]').classList.remove('on');}
+    rc.querySelector('.rc-cnt').textContent='편성 '+sel.length;
+    rc.querySelectorAll('.rc-grp').forEach(function(g){var n=g.nextElementSibling,any=false;while(n&&n.classList.contains('rc-row')){if(n.classList.contains('sel'))any=true;n=n.nextElementSibling;}g.classList.toggle('nosel',!any);});
+    if(sel.length<2)return;
+    var base=merge(sel.map(function(r){return [+r.dataset.lo,+r.dataset.hi];})),ext=merge(sel.map(function(r){return [+r.dataset.el,+r.dataset.eh];}));
+    var t=grid;ext.forEach(function(r){t+=bar(r[0],r[1],'rc-ext');});base.forEach(function(r){t+=bar(r[0],r[1],'rc-bar');});
+    var gaps=[];for(var i=1;i<base.length;i++){var a=base[i-1][1]+1,b=base[i][0]-1;if(b>=a)gaps.push([a,b]);}
+    gaps.forEach(function(g){t+='<span class="rc-gap" style="left:'+x(g[0]-0.5)+';width:calc('+x(g[1]+0.5)+' - '+x(g[0]-0.5)+')"></span>';});
+    rc.querySelector('.rc-sumtrack').innerHTML=t;
+    var lo=base[0][0],hi=base[base.length-1][1];
+    rc.querySelector('.rc-sumlab').textContent=nm(lo)+' – '+nm(hi);
+    rc.querySelector('.rc-sumtxt').innerHTML=gaps.length?'기본 음역이 비는 곳 <em>'+gaps.map(function(g){return g[0]===g[1]?nm(g[0]):nm(g[0])+' – '+nm(g[1]);}).join(', ')+'</em>':'기본 음역이 끊김 없이 이어짐';
+  }
+  rc.addEventListener('click',function(e){
+    var tb=e.target.closest('.rc-tb');
+    if(tb){if(tb.dataset.a==='clr'){rc.querySelectorAll('.rc-row.sel[data-lo]').forEach(function(r){r.classList.remove('sel');});}
+      else{tb.classList.toggle('on');rc.classList.toggle('rc-only',tb.classList.contains('on'));}update();return;}
+    var row=e.target.closest('.rc-row[data-lo]');if(!row)return;row.classList.toggle('sel');update();
+    if(window.__snd&&row.classList.contains('sel'))window.__snd('open');});
+}
+
+/* ───── 율명 변환 ───── */
+var yp=document.getElementById('scale-sub-3');
+if(yp){
+  var YUL=['黃','大','太','夾','姑','仲','蕤','林','夷','南','無','應'],YK=['황','대','태','협','고','중','유','림','이','남','무','응'];
+  var NN=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+  var SP=[[0,''],[1,'♭'],[1,''],[2,'♭'],[2,''],[3,''],[4,'♭'],[4,''],[5,'♭'],[5,''],[6,'♭'],[6,'']];
+  var OC={'-2':['배배','倍倍'],'-1':['배','倍'],'0':['중',''],'1':['청','淸'],'2':['중청','淸淸']};
+  var ref=63,m=63,po=4;
+  function nm2(v){return NN[((v%12)+12)%12]+(Math.floor(v/12)-1);}
+  function yul(v){var d=v-ref,i=((d%12)+12)%12,k=Math.floor(d/12);if(k<-2||k>2)return null;return {i:i,k:k,h:OC[k][1]+YUL[i],g:OC[k][0]==='중'?YK[i]:OC[k][0]+YK[i]};}
+  function staff(v){var pc=((v%12)+12)%12,oc=Math.floor(v/12)-1,sp=SP[pc],step=oc*7+sp[0],tre=v>=57,b=tre?30:18,ott='';
+    if(tre&&step>44){step-=7;ott='8va';}if(!tre&&step<12){step+=7;ott='8vb';}
+    var y=72-(step-b)*4,s='<svg viewBox="0 0 120 110"><g stroke="#3a3530" stroke-width="1">';
+    for(var l=0;l<5;l++)s+='<line x1="4" x2="116" y1="'+(40+l*8)+'" y2="'+(40+l*8)+'"/>';
+    for(var q=b-2;q>=step;q-=2)s+='<line x1="70" x2="90" y1="'+(72-(q-b)*4)+'" y2="'+(72-(q-b)*4)+'"/>';
+    for(q=b+10;q<=step;q+=2)s+='<line x1="70" x2="90" y1="'+(72-(q-b)*4)+'" y2="'+(72-(q-b)*4)+'"/>';
+    s+='</g><text x="6" y="'+(tre?79:62)+'" font-size="'+(tre?46:32)+'" fill="#3a3530" font-family="Bravura,\'Noto Music\',\'Apple Symbols\',\'Segoe UI Symbol\',serif">'+(tre?'𝄞':'𝄢')+'</text>';
+    if(sp[1])s+='<text x="60" y="'+(y+5)+'" font-size="15" fill="#2a2420">♭</text>';
+    s+='<ellipse cx="80" cy="'+y+'" rx="5.6" ry="4" transform="rotate(-20 80 '+y+')" fill="#2a2420"/>';
+    if(ott)s+='<text x="72" y="'+(ott==='8va'?16:104)+'" font-size="10" font-style="italic" fill="#3a3530">'+ott+'</text>';
+    return s+'</svg>';}
+  var refOpts='';for(var r=60;r<72;r++)refOpts+='<option value="'+r+'"'+(r===63?' selected':'')+'>'+nm2(r)+'</option>';
+  var g='';for(var i=0;i<12;i++)g+='<button type="button" class="yl-k" data-i="'+i+'"><b>'+YUL[i]+'</b><i>'+YK[i]+'</i></button>';
+  var o='';[-2,-1,0,1,2].forEach(function(k){o+='<button type="button" class="yl-o" data-k="'+k+'">'+OC[k][0]+'</button>';});
+  var W=[0,2,4,5,7,9,11],B={1:0,3:1,6:3,8:4,10:5},pn='';
+  W.forEach(function(pc,j){pn+='<button type="button" class="wk" data-pc="'+pc+'" style="left:'+(j*100/7)+'%;width:'+(100/7)+'%"></button>';});
+  for(var k2 in B)pn+='<button type="button" class="bk" data-pc="'+k2+'" style="left:calc('+((+B[k2]+1)*100/7)+'% - 4.5%);width:9%"></button>';
+  yp.innerHTML='<div class="yl-wrap">'+
+   '<div class="yl-card"><div class="yl-row"><span class="yl-lab">기준</span><span style="font-family:serif;font-size:1.05rem">黃 =</span><select class="yl-sel" id="ylRef">'+refOpts+'</select></div><div class="yl-grid">'+g+'</div><div class="yl-oct">'+o+'</div></div>'+
+   '<div class="yl-card"><div class="yl-out"><div class="yl-big"><div class="y" id="ylY"></div><div class="w" id="ylW"></div></div><div class="yl-staff" id="ylS"></div><button type="button" class="yl-play" id="ylP" aria-label="듣기">▶</button></div></div>'+
+   '<div class="yl-card"><div class="yl-h">음이름에서 율명</div><div class="yl-pno" id="ylPn">'+pn+'</div><div class="yl-step"><button type="button" data-d="-1">−</button><span id="ylO"></span><button type="button" data-d="1">+</button></div></div>'+
+   '<div class="yl-card"><div class="yl-h">기보와 실음</div><table class="yl-tbl"><tr><td>소금</td><td>기보보다 한 옥타브 높게 소리남</td></tr><tr><td>단소</td><td>기보보다 한 옥타브 높게 소리남</td></tr><tr><td>글로켄슈필</td><td>기보보다 두 옥타브 높게 소리남</td></tr><tr><td>콘트라베이스</td><td>기보보다 한 옥타브 낮게 소리남</td></tr></table></div>'+
+   '</div>';
+  function paint(){var y=yul(m);po=Math.floor(m/12)-1;
+    yp.querySelectorAll('.yl-k').forEach(function(b){b.classList.toggle('on',!!y&&+b.dataset.i===y.i);});
+    yp.querySelectorAll('.yl-o').forEach(function(b){b.classList.toggle('on',!!y&&+b.dataset.k===y.k);});
+    document.getElementById('ylY').innerHTML=y?y.h+'<small>'+y.g+'</small>':'<small style="margin:0">율명 범위 밖</small>';
+    document.getElementById('ylW').innerHTML=nm2(m)+'<small>'+(440*Math.pow(2,(m-69)/12)).toFixed(1)+' Hz</small>';
+    document.getElementById('ylS').innerHTML=staff(m);
+    document.getElementById('ylO').textContent='옥타브 '+po;
+    yp.querySelectorAll('#ylPn button').forEach(function(b){b.classList.toggle('on',+b.dataset.pc===((m%12)+12)%12);});}
+  function play(){if(window.__scPlay)window.__scPlay([[m]],document.getElementById('ylP'),true);}
+  yp.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var y=yul(m)||{i:0,k:0};
+    if(b.classList.contains('yl-k')){m=ref+(+b.dataset.i)+y.k*12;paint();play();}
+    else if(b.classList.contains('yl-o')){m=ref+y.i+(+b.dataset.k)*12;paint();play();}
+    else if(b.dataset.pc!==undefined){m=(po+1)*12+(+b.dataset.pc);paint();play();}
+    else if(b.dataset.d){var np=Math.max(1,Math.min(7,po+(+b.dataset.d)));m=(np+1)*12+((m%12)+12)%12;paint();}
+    else if(b.id==='ylP')play();});
+  document.getElementById('ylRef').addEventListener('change',function(){var y=yul(m)||{i:0,k:0};ref=+this.value;m=ref+y.i+y.k*12;paint();});
+  paint();
+}
+
+/* ───── 수업 화면 ───── */
+var tbn=document.getElementById('teachBtn'),teach=false,lock=null;
+try{teach=localStorage.getItem('gugakTeach')==='1';}catch(e){}
+function wake(){if(!teach||!navigator.wakeLock||document.visibilityState!=='visible')return;navigator.wakeLock.request('screen').then(function(l){lock=l;}).catch(function(){});}
+function applyTeach(){document.documentElement.classList.toggle('teach',teach);if(tbn)tbn.classList.toggle('on',teach);if(teach)wake();else if(lock){try{lock.release();}catch(e){}lock=null;}}
+applyTeach();
+document.addEventListener('visibilitychange',wake);
+if(tbn)tbn.addEventListener('click',function(e){e.stopPropagation();teach=!teach;try{localStorage.setItem('gugakTeach',teach?'1':'0');}catch(er){}applyTeach();if(window.__snd)window.__snd(teach?'open':'close');});
+var pr=document.getElementById('pres'),pim=pr.querySelector('.pr-stage img'),list=[],cur=0,fs=false;
+var SC='.score-scroll,.score-area,.sc-tori-body,.ja-mode-body,.ja-panel,.im-range';
+function txt(el){return el?el.textContent.replace(/[▶▼☆★]/g,'').replace(/\s+/g,' ').trim():'';}
+function cap(img){
+  if(img.dataset.cap)return img.dataset.cap;
+  var tr=img.closest('tr');if(tr){var p=tr.previousElementSibling;while(p&&!p.querySelector('td'))p=p.previousElementSibling;if(p){var c=p.querySelector('td');if(c)return (c.childNodes[0]?c.childNodes[0].textContent:c.textContent).trim();}}
+  var it=img.closest('.acc-item');if(it&&it.querySelector('.acc-item-kr'))return txt(it.querySelector('.acc-item-kr'));
+  var tc=img.closest('.sc-tori-card');if(tc)return txt(tc.querySelector('.sc-tori-header'));
+  var jb=img.closest('.ja-mode-body');if(jb&&jb.previousElementSibling)return txt(jb.previousElementSibling);
+  var gi=img.closest('.gut-info');if(gi&&gi.querySelector('.gut-info-title'))return txt(gi.querySelector('.gut-info-title'));
+  return img.alt||'';}
+function show(i){cur=i;var it=list[i];pim.style.opacity=0;
+  setTimeout(function(){pim.src=it.src;pim.classList.toggle('ph',it.ph);pim.style.opacity=1;},120);
+  pr.querySelector('.pr-cap').textContent=it.cap;pr.querySelector('.pr-cnt').textContent=(i+1)+' / '+list.length;
+  pr.querySelector('.pr-prev').disabled=i===0;pr.querySelector('.pr-next').disabled=i===list.length-1;}
+function open(t,ph){var scope,imgs;
+  if(ph){scope=t.closest('.acc-group')||document;imgs=[].slice.call(scope.querySelectorAll('img.inst-photo-thumb'));}
+  else{scope=t.closest('.tree-branch,.scale-sub-panel,.acc-group,.tab-panel')||document;imgs=[].slice.call(scope.querySelectorAll('img')).filter(function(im){return im.closest(SC)&&im.getAttribute('src');});}
+  list=imgs.map(function(im){return {src:ph?(im.dataset.full||im.src):im.src,cap:ph?(im.alt||cap(im)):cap(im),ph:ph,el:im};});
+  var i=Math.max(0,imgs.indexOf(t));pr.classList.add('on');pr.setAttribute('aria-hidden','false');
+  var de=document.documentElement;if(de.requestFullscreen&&!window.matchMedia('(display-mode: standalone)').matches){de.requestFullscreen().then(function(){fs=true;}).catch(function(){});}
+  show(i);}
+function close(){pr.classList.remove('on');pr.setAttribute('aria-hidden','true');if(fs&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(function(){});fs=false;}
+function go(d){var n=cur+d;if(n<0||n>=list.length)return;show(n);}
+window.addEventListener('click',function(e){if(!teach)return;var t=e.target;if(!t||t.tagName!=='IMG'||t.closest('#pres'))return;
+  var ph=t.classList.contains('inst-photo-thumb');if(!ph&&!t.closest(SC))return;e.stopPropagation();e.preventDefault();open(t,ph);},true);
+pr.querySelector('.pr-x').addEventListener('click',close);
+pr.querySelector('.pr-prev').addEventListener('click',function(){go(-1);});
+pr.querySelector('.pr-next').addEventListener('click',function(){go(1);});
+pr.querySelector('.pr-stage').addEventListener('click',function(e){var w=window.innerWidth;if(e.clientX<w*0.3)go(-1);else if(e.clientX>w*0.7)go(1);});
+var sx=null,sy=0;pr.addEventListener('pointerdown',function(e){sx=e.clientX;sy=e.clientY;});
+pr.addEventListener('pointerup',function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3){go(dx<0?1:-1);}});
+document.addEventListener('keydown',function(e){if(!pr.classList.contains('on'))return;if(e.key==='ArrowRight'||e.key===' '){go(1);e.preventDefault();}else if(e.key==='ArrowLeft')go(-1);else if(e.key==='Escape')close();});
+})();
+</script>
 </body>
 </html>
