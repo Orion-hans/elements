@@ -3008,7 +3008,7 @@ var D=[["현악기",[["25현 가야금",39,80,null,86,"","실"],["산조 가야�
  ["관악기",[["대금",62,87,null,null,"","나무"],["소금",70,98,null,null,"","나무"],["단소",68,92,66,null,"","나무"],["피리",58,77,56,84,"","나무"],["태평소",58,79,56,null,"","나무"],["개량 대피리",51,68,null,70,"","나무"],["개량 저피리",46,59,null,71,"","나무"],["생황",58,91,null,null,"","쇠"],["훈",43,60,null,null,"","흙"]]],
  ["타악기",[["편종",48,63,null,null,"","쇠"],["편경",60,75,null,null,"","돌"],["방향",60,75,null,null,"","쇠"],["운라",68,84,null,null,"","쇠"],["특종",60,60,null,null,"","쇠"],["특경",60,60,null,null,"","돌"]]],
  ["보조악기",[["팀파니",38,60,null,null,"","가죽"],["마림바",45,96,36,null,"","나무"],["글로켄슈필",84,101,null,null,"","쇠"],["튜블라 벨",60,77,null,79,"","쇠"],["콘트라베이스",40,60,null,72,"","실"],["신디사이저",24,108,null,null,"전 음역","전자"]]]];
-var MAT={"쇠":"#E6C35C","돌":"#9FB6CC","실":"#E8A07E","나무":"#7FC7A8","흙":"#C98D60","가죽":"#E07272","전자":"#7FB6E8"};
+var MAT={"쇠":"#E6C35C","가죽":"#E07272","돌":"#9FB6CC","실":"#E8A07E","나무":"#7FC7A8","흙":"#C98D60","전자":"#7FB6E8"};
 var LO=24,HI=108,N=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 function nm(m){return N[m%12]+(Math.floor(m/12)-1);}
 function x(m){return ((m-LO)/(HI-LO)*100).toFixed(2)+'%';}
@@ -3020,8 +3020,8 @@ D.forEach(function(g){h+='<div class="rc-grp">'+g[0]+'</div>';
     if(eh)t+='<span class="rc-ext" style="left:'+x(hi)+';width:calc('+x(eh)+' - '+x(hi)+')"></span>';
     t+= lo===hi?'<span class="rc-dot" style="left:'+x(lo)+'"></span>':'<span class="rc-bar" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></span>';
     var lab=r[5]||(lo===hi?nm(lo):nm(el||lo)+' – '+nm(eh||hi));var m=r[6];
-    h+='<div class="rc-row" data-lo="'+lo+'" data-hi="'+hi+'" data-el="'+(el||lo)+'" data-eh="'+(eh||hi)+'" data-n="'+r[0]+'" data-m="'+m+'" style="--m:'+MAT[m]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
-var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k]+'"><s></s>'+k+'</button>';});lg+='</div>';h=lg+h;
+    h+='<div class="rc-row" data-lo="'+lo+'" data-hi="'+hi+'" data-el="'+(el||lo)+'" data-eh="'+(eh||hi)+'" data-n="'+r[0]+'" data-m="'+m+'" style="--m:'+MAT[m]+'"><div class="rc-name"><b>'+r[0]+'</b><i>'+(m==='전자'?'':'<s>'+m+'</s>')+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
+var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){if(k==='전자')return;lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k]+'"><s></s>'+k+'</button>';});lg+='</div>';h=lg+h;
 var ax='';for(var m=LO;m<=HI;m+=12)ax+='<span class="rc-lab'+(m===60?' c4':'')+'" style="left:'+x(m)+'">C'+(m/12-1)+'</span>';
 h+='<div class="rc-axis"><div class="rc-name"><b>.</b></div><div class="rc-track">'+ax+'</div></div>';
 h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 재질. 악기를 누르면 편성으로 골라 겹쳐볼 수 있음</div>';
