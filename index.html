@@ -899,6 +899,7 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fix
 }
 
 #rangeChart{padding:0.4rem 0.2rem 0.6rem;}
+#range-chart-group .acc-group-body{grid-template-columns:minmax(0,1fr)!important;}
 .rc-grp{font-size:0.7rem;letter-spacing:.12em;color:var(--text-muted);margin:0.9rem 0 0.35rem;}
 .rc-grp:first-child{margin-top:0.2rem;}
 .rc-row{display:flex;align-items:center;gap:8px;min-height:30px;}
@@ -908,9 +909,17 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fix
 .rc-track{position:relative;flex:1;height:14px;}
 .rc-oct{position:absolute;top:-4px;bottom:-4px;width:1px;background:rgba(239,233,223,.07);}
 .rc-oct.c4{background:rgba(221,187,102,.28);}
-.rc-bar{position:absolute;top:3px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(217,162,124,.75),rgba(221,187,102,.85));box-shadow:0 0 10px rgba(221,187,102,.18);}
-.rc-ext{position:absolute;top:5px;height:4px;border-radius:2px;background:rgba(217,162,124,.32);}
-.rc-dot{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:rgba(221,187,102,.9);}
+.rc-bar{position:absolute;top:3px;height:8px;border-radius:4px;background:var(--m,#D9A27C);opacity:.88;box-shadow:0 0 10px color-mix(in srgb,var(--m,#D9A27C) 30%,transparent);}
+.rc-ext{position:absolute;top:5px;height:4px;border-radius:2px;background:var(--m,#D9A27C);opacity:.32;}
+.rc-dot{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--m,#D9A27C);}
+.rc-name i s{text-decoration:none;color:var(--m);font-weight:600;margin-right:5px;}
+.rc-legend{display:flex;flex-wrap:wrap;gap:6px;margin:0.2rem 0 0.6rem;}
+.rc-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;border:1px solid rgba(239,233,223,.12);background:rgba(239,233,223,.04);color:var(--text-primary);font:inherit;font-size:0.72rem;cursor:pointer;transition:all .3s;}
+.rc-chip s{width:8px;height:8px;border-radius:50%;background:var(--m);}
+.rc-chip em{font-style:normal;color:var(--text-muted);font-size:0.64rem;}
+.rc-chip.on{border-color:var(--m);background:color-mix(in srgb,var(--m) 18%,transparent);}
+.rc-row,.rc-grp{transition:opacity .35s;}
+#rangeChart.rc-f .rc-row:not(.hit),#rangeChart.rc-f .rc-grp:not(.hit){opacity:.14;}
 .rc-axis{display:flex;align-items:center;gap:8px;margin-top:0.5rem;}
 .rc-axis .rc-name{visibility:hidden;}
 .rc-axis .rc-track{height:14px;}
@@ -1163,8 +1172,8 @@ it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(
   </div>
 
   <!-- ─── 음역 한눈에 보기 ─── -->
-  <div class="acc-group" id="range-chart-group">
-    <div class="acc-group-header" onclick="toggleAccGroup(this)"><span class="g-icon">▶</span>음역 한눈에 보기</div>
+  <div class="acc-group inst-group" id="range-chart-group">
+    <div class="acc-group-header" onclick="toggleAccGroup(this)"><span class="g-icon">▶</span>음역 한눈에 보기 Range</div>
     <div class="acc-group-body"><div id="rangeChart"></div></div>
   </div>
 
@@ -3003,10 +3012,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>
 (function(){
-var D=[["현악기",[["25현 가야금",39,80,null,86],["산조 가야금",43,74],["거문고",34,75,31,null],["양금 (개량)",37,91],["해금",63,80,null,84],["대해금",51,68,null,72],["소아쟁",63,84],["대아쟁",41,62]]],
- ["관악기",[["대금",62,87],["피리",58,77,56,84],["태평소",58,79,56,null],["개량 대피리",51,68,null,70],["개량 저피리",46,59,null,71],["훈",43,60]]],
- ["타악기",[["편종",48,63],["편경",60,75],["방향",60,75],["운라",68,84],["특종·특경",60,60]]],
- ["보조악기",[["팀파니",38,60],["마림바",45,96,36,null],["글로켄슈필",84,101],["튜블라 벨",60,77,null,79],["콘트라베이스",40,60,null,72],["신디사이저",24,108,null,null,"전 음역"]]]];
+var D=[["현악기",[["25현 가야금",39,80,null,86,"","사"],["산조 가야금",43,74,null,null,"","사"],["거문고",34,75,31,null,"","사"],["양금 (개량)",37,91,null,null,"","금"],["해금",63,80,null,84,"","사"],["대해금",51,68,null,72,"","사"],["소아쟁",63,84,null,null,"","사"],["대아쟁",41,62,null,null,"","사"]]],
+ ["관악기",[["대금",62,87,null,null,"","죽"],["소금",70,98,null,null,"","죽"],["단소",68,92,66,null,"","죽"],["피리",58,77,56,84,"","죽"],["태평소",58,79,56,null,"","목"],["개량 대피리",51,68,null,70,"","죽"],["개량 저피리",46,59,null,71,"","죽"],["생황",58,91,null,null,"","포"],["훈",43,60,null,null,"","토"]]],
+ ["타악기",[["편종",48,63,null,null,"","금"],["편경",60,75,null,null,"","석"],["방향",60,75,null,null,"","금"],["운라",68,84,null,null,"","금"],["특종",60,60,null,null,"","금"],["특경",60,60,null,null,"","석"]]],
+ ["보조악기",[["팀파니",38,60,null,null,"","혁"],["마림바",45,96,36,null,"","목"],["글로켄슈필",84,101,null,null,"","금"],["튜블라 벨",60,77,null,79,"","금"],["콘트라베이스",40,60,null,72,"","사"],["신디사이저",24,108,null,null,"전 음역","전자"]]]];
+var MAT={"금":["#E6C35C","쇠"],"석":["#9FB6CC","돌"],"사":["#E8A07E","실"],"죽":["#7FC7A8","대나무"],"포":["#C3A3E6","바가지"],"토":["#C98D60","흙"],"혁":["#E07272","가죽"],"목":["#B7C46C","나무"],"전자":["#7FB6E8",""]};
 var LO=24,HI=108,N=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 function nm(m){return N[m%12]+(Math.floor(m/12)-1);}
 function x(m){return ((m-LO)/(HI-LO)*100).toFixed(2)+'%';}
@@ -3017,12 +3027,18 @@ D.forEach(function(g){h+='<div class="rc-grp">'+g[0]+'</div>';
     if(el)t+='<span class="rc-ext" style="left:'+x(el)+';width:calc('+x(lo)+' - '+x(el)+')"></span>';
     if(eh)t+='<span class="rc-ext" style="left:'+x(hi)+';width:calc('+x(eh)+' - '+x(hi)+')"></span>';
     t+= lo===hi?'<span class="rc-dot" style="left:'+x(lo)+'"></span>':'<span class="rc-bar" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></span>';
-    var lab=r[5]||(lo===hi?nm(lo):nm(el||lo)+' – '+nm(eh||hi));
-    h+='<div class="rc-row"><div class="rc-name"><b>'+r[0]+'</b><i>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
+    var lab=r[5]||(lo===hi?nm(lo):nm(el||lo)+' – '+nm(eh||hi));var m=r[6];
+    h+='<div class="rc-row" data-m="'+m+'" style="--m:'+MAT[m][0]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
+var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k][0]+'"><s></s>'+k+(MAT[k][1]?'<em>'+MAT[k][1]+'</em>':'')+'</button>';});lg+='</div>';h=lg+h;
 var ax='';for(var m=LO;m<=HI;m+=12)ax+='<span class="rc-lab'+(m===60?' c4':'')+'" style="left:'+x(m)+'">C'+(m/12-1)+'</span>';
 h+='<div class="rc-axis"><div class="rc-name"><b>.</b></div><div class="rc-track">'+ax+'</div></div>';
-h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4</div>';
-var el=document.getElementById('rangeChart');if(el)el.innerHTML=h;
+h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 팔음 재료</div>';
+var el=document.getElementById('rangeChart');if(el){el.innerHTML=h;var cur='';
+el.addEventListener('click',function(e){var c=e.target.closest('.rc-chip');if(!c)return;e.stopPropagation();var m=c.dataset.m;cur=(cur===m)?'':m;
+ el.classList.toggle('rc-f',!!cur);el.querySelectorAll('.rc-chip').forEach(function(b){b.classList.toggle('on',b.dataset.m===cur);});
+ el.querySelectorAll('.rc-row').forEach(function(r){r.classList.toggle('hit',r.dataset.m===cur);});
+ el.querySelectorAll('.rc-grp').forEach(function(g){var n=g.nextElementSibling,any=false;while(n&&n.classList.contains('rc-row')){if(n.classList.contains('hit'))any=true;n=n.nextElementSibling;}g.classList.toggle('hit',any);});
+},true);}
 })();
 </script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
