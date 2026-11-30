@@ -996,6 +996,7 @@ it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(
 <div class="tab-row">
 <button class="tab" id="T_main_a" onclick="openBranch('a')">음의 구조</button>
 <button class="tab" id="T_main_b" onclick="openBranch('b')">발생 형태</button>
+<button class="tab" id="T_main_c" onclick="openBranch('c')">악기 특징</button>
 </div>
 
 <!-- ========== BRANCH A: 음의 3요소 ========== -->
@@ -1156,22 +1157,13 @@ it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(
 </div>
 
 </div>
+
+<div id="branchC" class="hidden">
+<div class="panel" id="PC0"><p style="margin:0 0 10px;font-size:14px;line-height:1.85;color:var(--text2)">금속, 명주실, 가죽, 나무, 흙 등의 재질 및 종류에 따라 소리의 성격이 다르게 나타남.</p><p style="margin:0 0 10px;font-size:14px;line-height:1.85;color:var(--text2)">크기와 두께가 크고 두꺼울수록 저음과 긴 잔향을 가지며, 작고 얇을수록 고음과 빠른 반응속도를 가짐.</p><p style="margin:0 0 10px;font-size:14px;line-height:1.85;color:var(--text2)">타점이 중앙에 가까울수록 소리가 깊고 묵직하며 안정적이고, 주변부로 갈수록 고주파 배음이 강조되어 거칠고 날카로우며 어택이 강렬해짐.</p><p style="margin:0 0 10px;font-size:14px;line-height:1.85;color:var(--text2)">타격의 방식에 따라 명확한 점의 소리, 확산되는 면의 소리로 달라짐.</p></div>
+</div>
 </div>
 
 <div id="instruments-panel" class="tab-panel active">
-
-  <!-- 기본적 특징 -->
-  <div class="acc-group open" id="inst-basic" style="margin-bottom:1rem">
-    <div class="acc-group-header" style="background:var(--accent-inst-dim);color:var(--accent-inst)" onclick="toggleAccGroup(this)"><span class="g-icon">▼</span>기본적 특징</div>
-    <div class="acc-group-body">
-      <div style="padding:1rem 1.4rem;font-size:0.84rem;line-height:1.85;color:var(--text-secondary);">
-        <p style="margin-bottom:0.5rem">· 금속, 명주실, 가죽, 나무, 흙 등의 재질 및 종류에 따라 소리의 성격이 다르게 나타남.</p>
-        <p style="margin-bottom:0.5rem">· 크기와 두께가 크고 두꺼울수록 저음과 긴 잔향을 가지며, 작고 얇을수록 고음과 빠른 반응속도를 가짐.</p>
-        <p style="margin-bottom:0.5rem">· 타점이 중앙에 가까울수록 소리가 깊고 묵직하며 안정적이고, 주변부로 갈수록 고주파 배음이 강조되어 거칠고 날카로우며 어택이 강렬해짐.</p>
-        <p>· 타격의 방식에 따라 명확한 점의 소리, 확산되는 면의 소리로 달라짐.</p>
-      </div>
-    </div>
-  </div>
 
   <!-- ─── 음역 한눈에 보기 ─── -->
   <div class="acc-group inst-group" id="range-chart-group">
@@ -2260,20 +2252,11 @@ function toggleTreeBranch(h){var b=h.parentElement;b.classList.toggle('open');va
 // ── 음의 원리 JS ──
 
 function openBranch(which){
-var tA=document.getElementById('T_main_a');
-var tB=document.getElementById('T_main_b');
-var bA=document.getElementById('branchA');
-var bB=document.getElementById('branchB');
-
-if(which==='a'){
-var isOpen=!bA.classList.contains('hidden');
-if(isOpen){bA.classList.add('hidden');tA.classList.remove('active');resetA();}
-else{bA.classList.remove('hidden');tA.classList.add('active');bB.classList.add('hidden');tB.classList.remove('active');resetB();showA0();}
-}else{
-var isOpen=!bB.classList.contains('hidden');
-if(isOpen){bB.classList.add('hidden');tB.classList.remove('active');resetB();}
-else{bB.classList.remove('hidden');tB.classList.add('active');bA.classList.add('hidden');tA.classList.remove('active');resetA();}
-}
+var T={a:'T_main_a',b:'T_main_b',c:'T_main_c'},B={a:'branchA',b:'branchB',c:'branchC'};
+var bx=document.getElementById(B[which]);var wasOpen=!bx.classList.contains('hidden');
+['a','b','c'].forEach(function(k){var b=document.getElementById(B[k]),t=document.getElementById(T[k]);if(!b)return;b.classList.add('hidden');if(t)t.classList.remove('active');});
+resetA();resetB();
+if(!wasOpen){bx.classList.remove('hidden');document.getElementById(T[which]).classList.add('active');if(which==='a')showA0();}
 }
 
 function showA0(){
