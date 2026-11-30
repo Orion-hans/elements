@@ -903,7 +903,8 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fix
 .rc-grp{font-size:0.7rem;letter-spacing:.12em;color:var(--text-muted);margin:0.9rem 0 0.35rem;}
 .rc-grp:first-child{margin-top:0.2rem;}
 .rc-row{display:flex;align-items:center;gap:8px;min-height:30px;}
-.rc-name{flex:0 0 84px;line-height:1.15;}
+.rc-name{flex:0 0 96px;line-height:1.15;}
+.rc-name i{white-space:nowrap;}
 .rc-name b{display:block;font-size:0.78rem;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rc-name i{display:block;font-style:normal;font-size:0.62rem;color:var(--text-muted);letter-spacing:.02em;}
 .rc-track{position:relative;flex:1;height:14px;}
@@ -3012,11 +3013,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <script>
 (function(){
-var D=[["현악기",[["25현 가야금",39,80,null,86,"","사"],["산조 가야금",43,74,null,null,"","사"],["거문고",34,75,31,null,"","사"],["양금 (개량)",37,91,null,null,"","금"],["해금",63,80,null,84,"","사"],["대해금",51,68,null,72,"","사"],["소아쟁",63,84,null,null,"","사"],["대아쟁",41,62,null,null,"","사"]]],
- ["관악기",[["대금",62,87,null,null,"","죽"],["소금",70,98,null,null,"","죽"],["단소",68,92,66,null,"","죽"],["피리",58,77,56,84,"","죽"],["태평소",58,79,56,null,"","목"],["개량 대피리",51,68,null,70,"","죽"],["개량 저피리",46,59,null,71,"","죽"],["생황",58,91,null,null,"","포"],["훈",43,60,null,null,"","토"]]],
- ["타악기",[["편종",48,63,null,null,"","금"],["편경",60,75,null,null,"","석"],["방향",60,75,null,null,"","금"],["운라",68,84,null,null,"","금"],["특종",60,60,null,null,"","금"],["특경",60,60,null,null,"","석"]]],
- ["보조악기",[["팀파니",38,60,null,null,"","혁"],["마림바",45,96,36,null,"","목"],["글로켄슈필",84,101,null,null,"","금"],["튜블라 벨",60,77,null,79,"","금"],["콘트라베이스",40,60,null,72,"","사"],["신디사이저",24,108,null,null,"전 음역","전자"]]]];
-var MAT={"금":["#E6C35C","쇠"],"석":["#9FB6CC","돌"],"사":["#E8A07E","실"],"죽":["#7FC7A8","대나무"],"포":["#C3A3E6","바가지"],"토":["#C98D60","흙"],"혁":["#E07272","가죽"],"목":["#B7C46C","나무"],"전자":["#7FB6E8",""]};
+var D=[["현악기",[["25현 가야금",39,80,null,86,"","실"],["산조 가야금",43,74,null,null,"","실"],["거문고",34,75,31,null,"","실"],["양금 (개량)",37,91,null,null,"","쇠"],["해금",63,80,null,84,"","실"],["대해금",51,68,null,72,"","실"],["소아쟁",63,84,null,null,"","실"],["대아쟁",41,62,null,null,"","실"]]],
+ ["관악기",[["대금",62,87,null,null,"","나무"],["소금",70,98,null,null,"","나무"],["단소",68,92,66,null,"","나무"],["피리",58,77,56,84,"","나무"],["태평소",58,79,56,null,"","나무"],["개량 대피리",51,68,null,70,"","나무"],["개량 저피리",46,59,null,71,"","나무"],["생황",58,91,null,null,"","쇠"],["훈",43,60,null,null,"","흙"]]],
+ ["타악기",[["편종",48,63,null,null,"","쇠"],["편경",60,75,null,null,"","돌"],["방향",60,75,null,null,"","쇠"],["운라",68,84,null,null,"","쇠"],["특종",60,60,null,null,"","쇠"],["특경",60,60,null,null,"","돌"]]],
+ ["보조악기",[["팀파니",38,60,null,null,"","가죽"],["마림바",45,96,36,null,"","나무"],["글로켄슈필",84,101,null,null,"","쇠"],["튜블라 벨",60,77,null,79,"","쇠"],["콘트라베이스",40,60,null,72,"","실"],["신디사이저",24,108,null,null,"전 음역","전자"]]]];
+var MAT={"쇠":"#E6C35C","돌":"#9FB6CC","실":"#E8A07E","나무":"#7FC7A8","흙":"#C98D60","가죽":"#E07272","전자":"#7FB6E8"};
 var LO=24,HI=108,N=['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
 function nm(m){return N[m%12]+(Math.floor(m/12)-1);}
 function x(m){return ((m-LO)/(HI-LO)*100).toFixed(2)+'%';}
@@ -3028,11 +3029,11 @@ D.forEach(function(g){h+='<div class="rc-grp">'+g[0]+'</div>';
     if(eh)t+='<span class="rc-ext" style="left:'+x(hi)+';width:calc('+x(eh)+' - '+x(hi)+')"></span>';
     t+= lo===hi?'<span class="rc-dot" style="left:'+x(lo)+'"></span>':'<span class="rc-bar" style="left:'+x(lo)+';width:calc('+x(hi)+' - '+x(lo)+')"></span>';
     var lab=r[5]||(lo===hi?nm(lo):nm(el||lo)+' – '+nm(eh||hi));var m=r[6];
-    h+='<div class="rc-row" data-m="'+m+'" style="--m:'+MAT[m][0]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
-var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k][0]+'"><s></s>'+k+(MAT[k][1]?'<em>'+MAT[k][1]+'</em>':'')+'</button>';});lg+='</div>';h=lg+h;
+    h+='<div class="rc-row" data-m="'+m+'" style="--m:'+MAT[m]+'"><div class="rc-name"><b>'+r[0]+'</b><i><s>'+m+'</s>'+lab+'</i></div><div class="rc-track">'+t+'</div></div>';});});
+var lg='<div class="rc-legend">';Object.keys(MAT).forEach(function(k){lg+='<button type="button" class="rc-chip" data-m="'+k+'" style="--m:'+MAT[k]+'"><s></s>'+k+'</button>';});lg+='</div>';h=lg+h;
 var ax='';for(var m=LO;m<=HI;m+=12)ax+='<span class="rc-lab'+(m===60?' c4':'')+'" style="left:'+x(m)+'">C'+(m/12-1)+'</span>';
 h+='<div class="rc-axis"><div class="rc-name"><b>.</b></div><div class="rc-track">'+ax+'</div></div>';
-h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 팔음 재료</div>';
+h+='<div class="rc-note">실음 기준. 진한 막대는 기본 음역, 옅은 막대는 확장 음역. 금색 세로선은 C4. 색은 재질</div>';
 var el=document.getElementById('rangeChart');if(el){el.innerHTML=h;var cur='';
 el.addEventListener('click',function(e){var c=e.target.closest('.rc-chip');if(!c)return;e.stopPropagation();var m=c.dataset.m;cur=(cur===m)?'':m;
  el.classList.toggle('rc-f',!!cur);el.querySelectorAll('.rc-chip').forEach(function(b){b.classList.toggle('on',b.dataset.m===cur);});
