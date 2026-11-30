@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<meta name="theme-color" content="#1F2B2A">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>국악관현악을 위한 요소</title>
@@ -828,6 +829,23 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A2420 0%,#17181A 62%) fix
 
 mark{background:rgba(221,187,102,.28);color:var(--text-primary);border-radius:2px;padding:0 1px;}
 .sr-snippet mark{background:rgba(221,187,102,.22);}
+
+/* 인트로 퇴장: 파문 */
+#intro{transition:opacity 1.15s cubic-bezier(.4,0,.2,1) .45s,transform 1.6s cubic-bezier(.22,.61,.36,1),filter 1.2s ease .4s;}
+#intro.out{opacity:0;transform:scale(1.03);filter:blur(4px);pointer-events:none;}
+#intro.out .i-orb .c{animation:iCoreOut 1.5s cubic-bezier(.22,.61,.36,1) forwards;}
+#intro.out .i-orb .r{animation-play-state:paused;transition:opacity .5s;opacity:0 !important;}
+#intro.out h2,#intro.out .en,#intro.out .bar,#intro.out .tap{transition:opacity .7s ease,transform .9s cubic-bezier(.22,.61,.36,1),filter .7s ease;opacity:0 !important;transform:translateY(-10px);filter:blur(3px);animation:none;}
+.i-orb .w{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;border:1.5px solid rgba(233,211,168,.55);box-shadow:0 0 24px rgba(224,168,96,.18),inset 0 0 18px rgba(224,168,96,.10);pointer-events:none;animation:iWave 1.7s cubic-bezier(.16,.7,.3,1) forwards;}
+@keyframes iWave{0%{transform:scale(1);opacity:.9}100%{transform:scale(var(--ws,30));opacity:0}}
+@keyframes iCoreOut{0%{transform:scale(1);filter:brightness(1)}25%{transform:scale(1.22);filter:brightness(1.25)}100%{transform:scale(7);opacity:0;filter:brightness(1.4) blur(6px)}}
+
+/* ── 청자 그늘 ── */
+html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fixed;background-color:#1F2B2A;}
+:root{--bg-deep:#1F2B2A;--bg-surface:#273533;--bg-card:#2E3D3B;--bg-hover:#354643;--bg-active:#3C4E4A;--card-bg:#273533;}
+#sound-panel{--bg:#223030;--card:#2A3836;}
+.acc-item,.tree-branch,.sc-tori-card{background-color:rgba(39,53,51,.74);}
+#intro{background:radial-gradient(120% 70% at 50% 110%,rgba(110,190,160,.22),transparent 60%),radial-gradient(60% 40% at 50% 46%,rgba(224,168,96,.06),transparent 70%),#1F2B2A;}
 </style>
 </head>
 <body>
@@ -835,9 +853,12 @@ mark{background:rgba(221,187,102,.28);color:var(--text-primary);border-radius:2p
 <div id="intro" role="button" tabindex="0" aria-label="입장"><div class="ib"></div><div class="i-orb"><div class="c"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div></div><h2>국악관현악을 위한 요소</h2><div class="en">Elements for Gugak Orchestra</div><div class="bar"></div><div class="tap">TAP</div></div>
 <script>
 (function(){var it=document.getElementById('intro');document.body.classList.add('intro-on');
-function enter(){if(it.classList.contains('out'))return;it.classList.add('out');document.body.classList.remove('intro-on');
- var p=document.querySelector('.tab-panel.active');if(p){p.style.animation='none';void p.offsetWidth;p.style.animation='';}
- setTimeout(function(){it.style.display='none';},800);}
+function enter(){if(it.classList.contains('out'))return;
+ var orb=it.querySelector('.i-orb'),d=Math.hypot(innerWidth,innerHeight)*1.15/52;
+ [0,180,380].forEach(function(t,i){setTimeout(function(){var r=document.createElement('div');r.className='w';r.style.setProperty('--ws',(d*(1-i*0.12)).toFixed(1));if(i)r.style.borderColor=i==1?'rgba(134,193,173,.45)':'rgba(229,138,118,.4)';orb.appendChild(r);},t);});
+ it.classList.add('out');
+ setTimeout(function(){document.body.classList.remove('intro-on');var p=document.querySelector('.tab-panel.active');if(p){p.style.animation='none';void p.offsetWidth;p.style.animation='panelIn .9s cubic-bezier(.22,.61,.36,1)';}},650);
+ setTimeout(function(){it.style.display='none';},1750);}
 it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enter();}});it.focus();})();
 </script>
 <div class="header">
@@ -2618,7 +2639,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')document.get
 <script>
 (function(){
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var E='cubic-bezier(.2,.7,.2,1)';
+var E='cubic-bezier(.3,.7,.25,1)';
 function sm(el,body,cls,onState){
   var opening=!el.classList.contains(cls);
   if(onState)onState(opening);
@@ -2627,11 +2648,11 @@ function sm(el,body,cls,onState){
   if(opening){
     el.classList.add(cls);
     var h=body.scrollHeight;body.style.overflow='hidden';
-    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(460,220+h*0.12),easing:E});
+    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});
     body._a=a;a.onfinish=a.oncancel=function(){body.style.overflow='';body._a=null;};
   }else{
     var h2=body.scrollHeight;body.style.overflow='hidden';
-    var b=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(340,180+h2*0.08),easing:E});
+    var b=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(460,280+h2*0.08),easing:E});
     body._a=b;b.onfinish=function(){el.classList.remove(cls);body.style.overflow='';body._a=null;};
     b.oncancel=function(){body.style.overflow='';};
   }
@@ -2683,6 +2704,35 @@ function rd(){rx.clearRect(0,0,rc.width,rc.height);var now=performance.now();
     return true;});
   if(rips.length)requestAnimationFrame(rd);else run=false;}
 if(!RM)document.addEventListener('pointerdown',function(e){if(e.target.closest('input,textarea,#lb,#photoModal'))return;rips.push({x:e.clientX*D,y:e.clientY*D,t:performance.now(),c:col()});if(!run){run=true;requestAnimationFrame(rd);}},{passive:true});
+})();
+</script>
+<script>
+(function(){
+if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var E='cubic-bezier(.22,.61,.36,1)',before=null;
+function shown(e){return e.getClientRects().length>0;}
+document.addEventListener('click',function(ev){
+  if(ev.target.closest('#intro,#lb,#photoModal,.tab-btn'))return;
+  var root=document.querySelector('.tab-panel.active');if(!root)return;
+  before=[];var all=root.querySelectorAll('*');for(var i=0;i<all.length;i++){if(!shown(all[i]))before.push(all[i]);}
+},true);
+window.addEventListener('click',function(){
+  if(!before)return;var list=before;before=null;
+  var nv=list.filter(function(e){return e.isConnected&&shown(e);});
+  var set=new Set(nv);
+  nv.filter(function(e){return !set.has(e.parentElement);}).forEach(function(el){
+    if(el.classList.contains('tab-panel'))return;
+    if(el.getAnimations&&el.getAnimations().some(function(a){return a.playState==='running';}))return;
+    if(el._a)return;
+    if(el.tagName==='TR'){Array.prototype.forEach.call(el.children,function(td){var c=td.firstElementChild||td;var h=c.scrollHeight;c.style.overflow='hidden';var a=c.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});a.onfinish=a.oncancel=function(){c.style.overflow='';};});return;}
+    var cs=getComputedStyle(el);if(cs.display==='inline'||cs.position==='fixed'||cs.position==='absolute')return;
+    var h=el.scrollHeight;if(h<4)return;
+    if(h>2600){el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:420,easing:E});return;}
+    el.style.overflow='hidden';
+    var a=el.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});
+    a.onfinish=a.oncancel=function(){el.style.overflow='';};
+  });
+},false);
 })();
 </script>
 </body>
