@@ -846,6 +846,11 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fix
 #sound-panel{--bg:#223030;--card:#2A3836;}
 .acc-item,.tree-branch,.sc-tori-card{background-color:rgba(39,53,51,.74);}
 #intro{background:radial-gradient(120% 70% at 50% 110%,rgba(110,190,160,.22),transparent 60%),radial-gradient(60% 40% at 50% 46%,rgba(224,168,96,.06),transparent 70%),#1F2B2A;}
+
+.i-bloom{position:fixed;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,236,200,.34) 0%,rgba(224,178,110,.20) 22%,rgba(110,190,160,.10) 48%,rgba(110,190,160,0) 70%);mix-blend-mode:screen;}
+#intro .w{animation:none;}
+.tab-panel.active{animation:none;}
+.rhy-tab-panel.active,.scale-sub-panel.active,.term-sub-panel.active{animation:none;}
 </style>
 </head>
 <body>
@@ -853,12 +858,23 @@ html{background:radial-gradient(120% 60% at 50% 105%,#2A4A42 0%,#1F2B2A 62%) fix
 <div id="intro" role="button" tabindex="0" aria-label="입장"><div class="ib"></div><div class="i-orb"><div class="c"></div><div class="r"></div><div class="r"></div><div class="r"></div><div class="r"></div></div><h2>국악관현악을 위한 요소</h2><div class="en">Elements for Gugak Orchestra</div><div class="bar"></div><div class="tap">TAP</div></div>
 <script>
 (function(){var it=document.getElementById('intro');document.body.classList.add('intro-on');
-function enter(){if(it.classList.contains('out'))return;
- var orb=it.querySelector('.i-orb'),d=Math.hypot(innerWidth,innerHeight)*1.15/52;
- [0,180,380].forEach(function(t,i){setTimeout(function(){var r=document.createElement('div');r.className='w';r.style.setProperty('--ws',(d*(1-i*0.12)).toFixed(1));if(i)r.style.borderColor=i==1?'rgba(134,193,173,.45)':'rgba(229,138,118,.4)';orb.appendChild(r);},t);});
- it.classList.add('out');
- setTimeout(function(){document.body.classList.remove('intro-on');var p=document.querySelector('.tab-panel.active');if(p){p.style.animation='none';void p.offsetWidth;p.style.animation='panelIn .9s cubic-bezier(.22,.61,.36,1)';}},650);
- setTimeout(function(){it.style.display='none';},1750);}
+function enter(){if(it.classList.contains('leaving'))return;it.classList.add('leaving');
+ var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(RM||!it.animate){it.style.display='none';document.body.classList.remove('intro-on');return;}
+ var E='cubic-bezier(.22,.61,.36,1)',orb=it.querySelector('.i-orb'),core=orb.querySelector('.c'),R=orb.getBoundingClientRect();
+ var cx=R.left+R.width/2,cy=R.top+R.height/2,D=Math.hypot(Math.max(cx,innerWidth-cx),Math.max(cy,innerHeight-cy))*2;
+ var bloom=document.createElement('div');bloom.className='i-bloom';bloom.style.left=cx+'px';bloom.style.top=cy+'px';it.appendChild(bloom);
+ bloom.animate([{transform:'translate(-50%,-50%) scale(0.05)',opacity:0},{transform:'translate(-50%,-50%) scale(0.35)',opacity:.85,offset:.25},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:2600,easing:'cubic-bezier(.2,.6,.3,1)',fill:'forwards'});
+ bloom.style.width=bloom.style.height=D+'px';
+ core.animate([{transform:'scale(1)',filter:'brightness(1) blur(0px)',opacity:1},{transform:'scale(1.35)',filter:'brightness(1.35) blur(1px)',opacity:1,offset:.35},{transform:'scale(4.5)',filter:'brightness(1.5) blur(14px)',opacity:0}],{duration:2000,easing:E,fill:'forwards'});
+ orb.querySelectorAll('.r').forEach(function(r){r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0}],{duration:500,fill:'forwards'});});
+ var cols=['rgba(233,211,168,.6)','rgba(134,193,173,.5)','rgba(229,138,118,.42)','rgba(111,143,196,.42)'];
+ cols.forEach(function(c,k){var w=document.createElement('div');w.className='w';w.style.borderColor=c;orb.appendChild(w);
+   w.animate([{transform:'scale(1)',opacity:0},{transform:'scale(2.2)',opacity:.95,offset:.1},{transform:'scale('+(D/52).toFixed(1)+')',opacity:0}],{duration:2600,delay:k*260,easing:'cubic-bezier(.15,.55,.3,1)',fill:'both'});});
+ it.querySelectorAll('h2,.en,.bar,.tap').forEach(function(t,k){t.style.animation='none';t.animate([{opacity:getComputedStyle(t).opacity,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateY(-14px)',filter:'blur(5px)'}],{duration:1100,delay:k*70,easing:E,fill:'forwards'});});
+ it.animate([{opacity:1,filter:'blur(0px)'},{opacity:0,filter:'blur(10px)'}],{duration:1700,delay:1000,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'}).onfinish=function(){it.style.display='none';};
+ setTimeout(function(){it.style.pointerEvents='none';document.body.classList.remove('intro-on');if(window.__reveal)window.__reveal(document.querySelector('.tab-panel.active'),true);},1150);
+}
 it.addEventListener('click',enter);it.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();enter();}});it.focus();})();
 </script>
 <div class="header">
@@ -2415,11 +2431,25 @@ function buildSearchIndex(){
     var body=el.querySelector('.sc-tori-body')?.textContent.trim()||'';
     searchIndex.push({kr:name,en:'',text:name+' '+body,tab:'scales',group:'음계'});
   });
+  // 음계 - 정악 선법 탭
+  document.querySelectorAll('#scales-panel .ja-mode-tab').forEach(function(el){
+    var name=el.textContent.replace(/[▶▼]/g,'').trim();var b=el.nextElementSibling;
+    if(name)searchIndex.push({kr:name,en:'',text:name+' '+(b?b.textContent:''),tab:'scales',group:'음계'});
+  });
+  // 악기 - 데이터 배열에 없는 정적 항목 (발현, 찰현 등)
+  var have={};searchIndex.forEach(function(s){if(s.tab==='instruments')have[s.kr]=1;});
+  document.querySelectorAll('#instruments-panel .acc-item').forEach(function(it){
+    var k=it.querySelector('.acc-item-kr');if(!k)return;var kr=k.textContent.trim();if(!kr||have[kr])return;have[kr]=1;
+    var en=(it.querySelector('.acc-item-en')||{}).textContent||'';
+    var body=(it.querySelector('.acc-item-body')||{}).textContent||'';
+    var gh=it.closest('.acc-group');var g=gh&&gh.querySelector('.acc-group-header')?gh.querySelector('.acc-group-header').textContent.replace(/[▶▼]/g,'').trim().split(' ')[0]:'악기';
+    searchIndex.push({kr:kr,en:en.trim(),text:body.replace(/\s+/g,' '),tab:'instruments',group:g});
+  });
 }
 setTimeout(buildSearchIndex,800);
 
 var tagColors={
-  '관악기':'var(--accent-inst)','타악기':'var(--accent-inst)','보조악기':'var(--accent-inst)',
+  '관악기':'var(--accent-inst)','타악기':'var(--accent-inst)','보조악기':'var(--accent-inst)','발현악기':'var(--accent-inst)','찰현악기':'var(--accent-inst)',
   '채':'var(--accent-stick)','스틱·말렛':'var(--accent-stick)','활':'var(--accent-stick)',
   '음악용어':'var(--accent-term)','장단':'var(--accent-rhythm)','음계':'var(--accent-scale)'
 };
@@ -2431,9 +2461,10 @@ function doSearch(q){
   if(!q){box.className='search-results';box.innerHTML='';clr.style.display='none';return;}
   clr.style.display='block';
   var ql=q.toLowerCase();
-  var results=searchIndex.filter(function(item){
-    return item.kr.toLowerCase().indexOf(ql)>-1||item.en.toLowerCase().indexOf(ql)>-1||item.text.toLowerCase().indexOf(ql)>-1;
-  }).slice(0,20);
+  function rank(item){var k=item.kr.toLowerCase(),e=item.en.toLowerCase();
+    if(k===ql)return 0;if(k.indexOf(ql)===0)return 1;if(k.indexOf(ql)>-1)return 2;if(e.indexOf(ql)>-1)return 3;if(item.text.toLowerCase().indexOf(ql)>-1)return 4;return 9;}
+  var results=searchIndex.map(function(item,i){return {it:item,r:rank(item),i:i};}).filter(function(x){return x.r<9;})
+    .sort(function(a,b){return a.r-b.r||a.i-b.i;}).slice(0,20).map(function(x){return x.it;});
   if(!results.length){
     box.innerHTML='<div class="sr-empty">검색 결과가 없습니다.</div>';
     box.className='search-results active';
@@ -2469,7 +2500,7 @@ function goToResult(tab,name){
   clearSearch();
   switchTab(tab);
   setTimeout(function(){
-    var selectors='#'+tab+'-panel .acc-item-kr, #'+tab+'-panel .tree-node, #'+tab+'-panel .tree-leaf, #'+tab+'-panel .sc-tori-header, #'+tab+'-panel .tm-table td:first-child, #'+tab+'-panel .jd-table td:first-child, #'+tab+'-panel .jd-row-clickable td:first-child, #'+tab+'-panel .tree-branch-header, #'+tab+'-panel .gut-info-title';
+    var selectors='#'+tab+'-panel .acc-item-kr, #'+tab+'-panel .tree-node, #'+tab+'-panel .tree-leaf, #'+tab+'-panel .sc-tori-header, #'+tab+'-panel .tm-table td:first-child, #'+tab+'-panel .jd-table td:first-child, #'+tab+'-panel .jd-row-clickable td:first-child, #'+tab+'-panel .tree-branch-header, #'+tab+'-panel .gut-info-title, #'+tab+'-panel .ja-mode-tab';
     var items=document.querySelectorAll(selectors);
     for(var i=0;i<items.length;i++){
       if(items[i].textContent.trim().indexOf(name)>-1){
@@ -2516,6 +2547,16 @@ function goToResult(tab,name){
           if(node&&node.classList.contains('tree-node'))node.click();
         }
 
+        // 음계 - 정악 선법 탭 열기
+        if(el.classList.contains('ja-mode-tab')){
+          var jp=el.closest('.ja-panel');
+          if(jp&&!jp.classList.contains('active')){var ps=Array.from(jp.parentElement.querySelectorAll(':scope>.ja-panel'));var ji=ps.indexOf(jp);
+            ps.forEach(function(x,i){x.classList.toggle('active',i===ji);});
+            var bar=jp.parentElement.querySelector('.ja-tab-bar, .ja-tabs');if(!bar){var bb=jp.parentElement.querySelector('.ja-tab-btn');bar=bb&&bb.parentElement;}
+            if(bar)bar.querySelectorAll('.ja-tab-btn').forEach(function(x,i){x.classList.toggle('active',i===ji);});}
+          var sg=el.closest('.acc-group, .sc-section');if(sg&&!sg.classList.contains('open')){var sh=sg.querySelector('.acc-group-header, .sc-section-header');if(sh)sh.click();}
+          if(!el.classList.contains('open'))setTimeout(function(){el.click();},120);
+        }
         // 음계 - 토리 카드 열기
         var toriCard=el.closest('.sc-tori-card');
         if(toriCard&&!toriCard.querySelector('.sc-tori-body').style.display){
@@ -2648,11 +2689,11 @@ function sm(el,body,cls,onState){
   if(opening){
     el.classList.add(cls);
     var h=body.scrollHeight;body.style.overflow='hidden';
-    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});
+    var a=body.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});if(window.__stagger)window.__stagger(body,90);
     body._a=a;a.onfinish=a.oncancel=function(){body.style.overflow='';body._a=null;};
   }else{
     var h2=body.scrollHeight;body.style.overflow='hidden';
-    var b=body.animate([{height:h2+'px',opacity:1},{height:'0px',opacity:0}],{duration:Math.min(460,280+h2*0.08),easing:E});
+    var b=body.animate([{height:h2+'px',opacity:1,filter:'blur(0px)'},{height:'0px',opacity:0,filter:'blur(4px)'}],{duration:Math.min(460,280+h2*0.08),easing:E});
     body._a=b;b.onfinish=function(){el.classList.remove(cls);body.style.overflow='';body._a=null;};
     b.oncancel=function(){body.style.overflow='';};
   }
@@ -2708,29 +2749,67 @@ if(!RM)document.addEventListener('pointerdown',function(e){if(e.target.closest('
 </script>
 <script>
 (function(){
-if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var E='cubic-bezier(.22,.61,.36,1)',before=null;
+var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var E='cubic-bezier(.22,.61,.36,1)';
 function shown(e){return e.getClientRects().length>0;}
+function stagger(el,base){
+  if(RM||!el||!el.animate)return;var kids=Array.prototype.filter.call(el.children,function(c){return shown(c)&&c.tagName!=='SCRIPT';}).slice(0,12);
+  kids.forEach(function(c,i){c.animate([{opacity:0,transform:'translateY(10px)',filter:'blur(3px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:620,delay:(base||60)+i*55,easing:E,fill:'backwards'});});
+}
+window.__stagger=stagger;
+function reveal(p,slow){if(RM||!p||!p.animate)return;
+  p.animate([{opacity:0,transform:'translateY(14px)',filter:'blur(8px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:slow?1000:720,easing:E});
+  stagger(p,slow?180:120);}
+window.__reveal=reveal;
+// 큰 탭: 흐려지며 빠지고, 새 탭이 떠오름
+var origTab=window.switchTab;
+window.switchTab=function(id){
+  var cur=document.querySelector('.tab-panel.active'),ev=window.event,user=ev&&ev.target&&ev.target.closest&&ev.target.closest('.tab-btn');
+  if(RM||!cur||!user||!cur.animate||cur.id===id+'-panel'){origTab(id);if(!RM&&user)reveal(document.querySelector('.tab-panel.active'));return;}
+  if(window.__tabBusy)return;window.__tabBusy=true;
+  cur.animate([{opacity:1,transform:'none',filter:'blur(0px)'},{opacity:0,transform:'translateY(-8px)',filter:'blur(6px)'}],{duration:260,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=function(e){
+    origTab(id);cur.getAnimations().forEach(function(a){a.cancel();});window.__tabBusy=false;reveal(document.querySelector('.tab-panel.active'));};
+};
+// 그 밖의 모든 열기, 닫기
+var hid=null,vis=null;
 document.addEventListener('click',function(ev){
-  if(ev.target.closest('#intro,#lb,#photoModal,.tab-btn'))return;
+  hid=vis=null;if(RM)return;
+  if(ev.target.closest('#intro,#lb,#photoModal,.tab-btn,.search-wrap'))return;
   var root=document.querySelector('.tab-panel.active');if(!root)return;
-  before=[];var all=root.querySelectorAll('*');for(var i=0;i<all.length;i++){if(!shown(all[i]))before.push(all[i]);}
+  hid=[];vis=new Map();var all=root.querySelectorAll('*');
+  for(var i=0;i<all.length;i++){var e=all[i];if(shown(e))vis.set(e,1);else hid.push(e);}
+  vis.forEach(function(_,e){var d=getComputedStyle(e).display;if(d!=='block')e.dataset.d=d;else if(e.dataset.d)delete e.dataset.d;});
 },true);
 window.addEventListener('click',function(){
-  if(!before)return;var list=before;before=null;
-  var nv=list.filter(function(e){return e.isConnected&&shown(e);});
-  var set=new Set(nv);
-  nv.filter(function(e){return !set.has(e.parentElement);}).forEach(function(el){
-    if(el.classList.contains('tab-panel'))return;
+  if(!hid)return;var H=hid,V=vis;hid=vis=null;
+  var nv=H.filter(function(e){return e.isConnected&&shown(e);}),ns=new Set(nv);
+  var opened=nv.filter(function(e){return !ns.has(e.parentElement);});
+  var gone=[];V.forEach(function(_,e){if(e.isConnected&&!shown(e))gone.push(e);});var gs=new Set(gone);
+  var closed=gone.filter(function(e){return !gs.has(e.parentElement)&&shown(e.parentElement||document.body);});
+  var swapParents=new Set(opened.map(function(e){return e.parentElement;}));
+  opened.forEach(function(el){
+    if(el.classList.contains('tab-panel')||el._a)return;
     if(el.getAnimations&&el.getAnimations().some(function(a){return a.playState==='running';}))return;
-    if(el._a)return;
-    if(el.tagName==='TR'){Array.prototype.forEach.call(el.children,function(td){var c=td.firstElementChild||td;var h=c.scrollHeight;c.style.overflow='hidden';var a=c.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});a.onfinish=a.oncancel=function(){c.style.overflow='';};});return;}
+    var swapped=closed.some(function(c){return c.parentElement===el.parentElement;});
+    if(el.tagName==='TR'){Array.prototype.forEach.call(el.children,function(td){var c=td.firstElementChild||td;var h=c.scrollHeight;c.style.overflow='hidden';
+      var a=c.animate([{height:'0px',opacity:0,filter:'blur(3px)'},{height:h+'px',opacity:1,filter:'blur(0px)'}],{duration:Math.min(700,420+h*0.12),easing:E});a.onfinish=a.oncancel=function(){c.style.overflow='';};});return;}
     var cs=getComputedStyle(el);if(cs.display==='inline'||cs.position==='fixed'||cs.position==='absolute')return;
     var h=el.scrollHeight;if(h<4)return;
-    if(h>2600){el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:420,easing:E});return;}
+    if(swapped||h>2600){el.animate([{opacity:0,transform:'translateY(10px)',filter:'blur(6px)'},{opacity:1,transform:'none',filter:'blur(0px)'}],{duration:560,easing:E});stagger(el,80);return;}
     el.style.overflow='hidden';
-    var a=el.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(640,380+h*0.12),easing:E});
-    a.onfinish=a.oncancel=function(){el.style.overflow='';};
+    var a=el.animate([{height:'0px',opacity:0},{height:h+'px',opacity:1}],{duration:Math.min(700,420+h*0.12),easing:E});
+    a.onfinish=a.oncancel=function(){el.style.overflow='';};stagger(el,90);
+  });
+  closed.forEach(function(el){
+    if(swapParents.has(el.parentElement))return;
+    var disp=el.tagName==='TR'?'table-row':(el.tagName==='TD'?'table-cell':(el.dataset.d||'block'));
+    if(el.tagName==='TR'){el.style.setProperty('display','table-row','important');var tds=Array.prototype.map.call(el.children,function(td){return td.firstElementChild||td;});var n=0;
+      tds.forEach(function(c){var h=c.scrollHeight;c.style.overflow='hidden';var a=c.animate([{height:h+'px',opacity:1},{height:'0px',opacity:0,filter:'blur(3px)'}],{duration:Math.min(520,320+h*0.08),easing:E});
+        a.onfinish=a.oncancel=function(){c.style.overflow='';if(++n>=tds.length)el.style.removeProperty('display');};});return;}
+    el.style.setProperty('display',disp,'important');var h=el.scrollHeight;if(h<4||h>2600){el.style.removeProperty('display');return;}
+    el.style.overflow='hidden';
+    var b=el.animate([{height:h+'px',opacity:1,filter:'blur(0px)'},{height:'0px',opacity:0,filter:'blur(4px)'}],{duration:Math.min(560,340+h*0.08),easing:E});
+    b.onfinish=b.oncancel=function(){el.style.overflow='';el.style.removeProperty('display');};
   });
 },false);
 })();
