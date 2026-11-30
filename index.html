@@ -3033,7 +3033,7 @@ el.addEventListener('click',function(e){var c=e.target.closest('.rc-chip');if(!c
 },true);}
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(rg){try{rg.update();}catch(e){}}).catch(function(){});if(navigator.serviceWorker.controller){var __rl=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(__rl)return;__rl=true;location.reload();});}});}</script>
 <style>
 #teachBtn{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--border-medium);background:rgba(255,255,255,.04);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:all .3s;}
 #teachBtn svg{width:16px;height:16px;}
